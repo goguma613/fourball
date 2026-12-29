@@ -156,10 +156,12 @@
 
   const inside = b => [Math.min(P.L - P.R, Math.max(P.R, b[0])), Math.min(P.W - P.R, Math.max(P.R, b[1]))];
   // 샷 하나가 끝난 뒤의 시합. 치는 순간 계산해 저장하므로, 공이 구르는 중에 새로고침해도 샷을 무를 수 없다
+  // 시합 중 힌트: 한 판에 한 사람당 HINTS번. G.hints는 남은 횟수, G.hint는 이번 샷에 받은 길(치고 나면 사라진다)
+  const HINTS = 3;
   function advance(G, sim) {
     const r = judge(sim.events, G.scores[G.turn], G.cfg), next = JSON.parse(JSON.stringify(G)), st = next.stat[G.turn];
     next.balls = seat(sim.end.map(inside), G.turn);
-    next.scores[G.turn] += r.delta; next.over = r.win;
+    next.scores[G.turn] += r.delta; next.over = r.win; next.hint = null;
     if (r.delta > 0) { next.run++; st.pts++; st.best = Math.max(st.best, next.run); }
     if (!r.again) st.inn++;
     if (!r.again && !r.win) { next.turn = 1 - G.turn; next.run = 0; }
@@ -192,8 +194,10 @@
     const finish = c.finish === true, most = over || finish ? c.target : c.target - 1;
     if (!int(g.turn, 0, 1) || !int(g.run, 0, 1e4) || !Array.isArray(g.scores) || g.scores.length !== 2 || !g.scores.every(v => int(v, -1e4, most))) return null;
     if (!Array.isArray(g.stat) || g.stat.length !== 2 || !g.stat.every(t => t && int(t.inn, 0, 1e5) && int(t.best, 0, 1e5) && int(t.pts, 0, 1e5))) return null;
+    const h = checkShot({ ...g.hint, balls }), hint = h && !over ? { phi: h.phi, speed: h.speed, side: h.side, up: h.up } : null;
+    const hints = Array.isArray(g.hints) && g.hints.length === 2 && g.hints.every(v => int(v, 0, HINTS)) ? [...g.hints] : [HINTS, HINTS]; // 힌트가 없던 때의 기록이면 새로 준다
     return {
-      G: { cfg: { foe: c.foe, target: c.target, finish, aid: c.aid !== false }, balls, scores: [...g.scores], turn: g.turn, run: g.run, stat: g.stat.map(({ inn, best, pts }) => ({ inn, best, pts })), over },
+      G: { cfg: { foe: c.foe, target: c.target, finish, aid: c.aid !== false }, balls, scores: [...g.scores], turn: g.turn, run: g.run, stat: g.stat.map(({ inn, best, pts }) => ({ inn, best, pts })), over, hints, hint },
       shots: checkShots(s.shots), sound: s.sound !== false,
     };
   }
@@ -221,5 +225,5 @@
     return balls && name && num(l.at, 0, 8.64e15) ? { name, balls, need3: l.need3 === true, at: l.at } : null;
   }).filter(Boolean).slice(0, MAXLAYOUTS);
 
-  globalThis.FourBall = { opening, seat, judge, advance, plan, ways, LEVELS, TARGETS, KEEP, checkGame, checkSetup, record, tally, checkLog, checkLayouts, cleanName, MAXLAYOUTS };
+  globalThis.FourBall = { opening, seat, judge, advance, plan, ways, LEVELS, TARGETS, KEEP, HINTS, checkGame, checkSetup, record, tally, checkLog, checkLayouts, cleanName, MAXLAYOUTS };
 }

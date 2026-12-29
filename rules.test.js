@@ -33,7 +33,7 @@ test('컴퓨터는 항상 칠 수 있는 샷을 돌려준다', () => {
   for (const luck of [1e-9, 1 - 1e-9]) { let n = 0; const h = plan(opening(0), 'easy', true, () => ++n % 2 ? .9999999 : luck); do r = h.next(); while (!r.done); assert.ok(r.value.speed >= .6 && r.value.speed <= 7, String(r.value.speed)); }
 });
 
-const game = (o = {}) => ({ cfg: { foe: 'easy', target: 3, finish: false, aid: true }, balls: opening(0), scores: [0, 0], turn: 0, run: 0, stat: [{ inn: 0, best: 0, pts: 0 }, { inn: 0, best: 0, pts: 0 }], over: false, ...o });
+const game = (o = {}) => ({ cfg: { foe: 'easy', target: 3, finish: false, aid: true }, balls: opening(0), scores: [0, 0], turn: 0, run: 0, stat: [{ inn: 0, best: 0, pts: 0 }, { inn: 0, best: 0, pts: 0 }], over: false, hints: [3, 3], hint: null, ...o });
 const sim = events => ({ events, end: opening(0) });
 test('샷 결과: 다음 상태를 새로 만들고 원래 상태는 건드리지 않는다', () => {
   const G = game(), was = JSON.stringify(G);
@@ -95,6 +95,15 @@ test('추천 길: 3쿠션 마무리면 3쿠션 길만, 어떤 배치에서도 �
   const layout = [[.6, .32], [1.35, .8], [2, .3], [.35, .9]], found = finishGen(ways(layout, true));
   assert.ok(found.length); for (const w of found) assert.equal(judge(Billiards.simulate(layout, w).events, 3, fin).kind, 'win');
   assert.ok(Array.isArray(finishGen(ways([[.04, .04], [2.5, 1.23], [2.43, 1.23], [2.45, 1.16]])))); // 상대 공이 막은 구석
+});
+
+test('시합 힌트: 남은 횟수와 받은 길은 저장되고, 치고 나면 길만 사라진다', () => {
+  const hint = { phi: 1, speed: 2.4, side: .1, up: -.2 }, G = checkGame({ G: game({ hints: [1, 3], hint }) }).G;
+  assert.deepEqual([G.hints, G.hint], [[1, 3], hint]);
+  const { G: next } = advance(G, sim([b(1), b(2)])); assert.deepEqual([next.hints, next.hint], [[1, 3], null]);
+  const { hints: h, hint: q, ...old } = game(), was = checkGame({ G: old }).G; assert.deepEqual([was.hints, was.hint], [[3, 3], null]); // 힌트가 없던 때의 기록
+  for (const hints of [[9, 3], [-1, 0], 'x', [1]]) assert.deepEqual(checkGame({ G: game({ hints }) }).G.hints, [3, 3]);
+  assert.equal(checkGame({ G: game({ hint: { ...hint, speed: 99 } }) }).G.hint, null);
 });
 
 test('내 기록: 시합 끝에 남는 샷 수와 득점 수가 실제로 친 것과 같다', () => {

@@ -1,14 +1,14 @@
 'use strict';
 // 시합 화면: 큐 뒤에서 보는 눈높이 시점, 당겼다 놓는 샷, 번갈아 치기
 {
-const { P, simulate, aimFor, frameAt, newPose } = Billiards;
-const { opening, seat, advance, plan, checkGame, record, tally, checkLog, LEVELS, KEEP } = FourBall;
+const { P, simulate, aimFor, frameAt, newPose, cueStory } = Billiards;
+const { opening, seat, advance, plan, ways, checkGame, record, tally, checkLog, LEVELS, KEEP, HINTS } = FourBall;
 const $ = id => document.getElementById(id), DEG = 180 / Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), mix = (a, b, u) => a + (b - a) * u;
 const later = (ms, fn) => setTimeout(() => open ? fn() : parked.push(fn), ms); // 연습 화면에 가 있는 동안은 멈춘다
 let open = false, parked = [];
 
 /* ---------- 상태 ---------- */
-let G = null;            // 저장되는 것: cfg, balls, scores, turn, run, stat, over
+let G = null;            // 저장되는 것: cfg, balls, scores, turn, run, stat, over, hints, hint
 let pending = null;      // 공이 구르는 동안: 이미 정해진 샷 결과 { G, r }
 let phase = 'off';       // aim 겨누기 | think 컴퓨터 생각 | show 컴퓨터 겨눔 | strike 큐가 나감 | roll 공이 구름 | wait 결과 | over
 let phi = 0, side = 0, up = 0, pull = 0, stance = 0.35, top = false;
@@ -140,6 +140,20 @@ function guide() {
   g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 1.6; g.setLineDash([5, 6]); g.beginPath(); g.moveTo(...flat(a)); g.lineTo(...flat(b)); g.stroke(); g.setLineDash([]);
   if (hit) { const q = toCam([at[0], at[1], P.R]), [x, y] = flat(q); g.lineWidth = 1.8; g.strokeStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(x, y, F * P.R / q[2], 0, 7); g.stroke(); }
 }
+function hintPath() { // 힌트로 받은 길: 득점하는 순간까지 내 공이 지나갈 자리
+  const { frames, until } = hintRoute(); let a = null;
+  g.strokeStyle = '#ffe27a'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath();
+  for (const f of frames) {
+    if (f.t > until) break;
+    const b = toCam([f.b[0][0], f.b[0][1], .002]);
+    if (a && (a[2] >= NEAR || b[2] >= NEAR)) { // 눈 뒤로 넘어가는 토막은 잘라 낸다
+      const cut = (p, q) => p[2] >= NEAR ? p : p.map((v, i) => mix(v, q[i], (NEAR - p[2]) / (q[2] - p[2])));
+      if (a[2] < NEAR || f === frames[1]) g.moveTo(...flat(cut(a, b))); g.lineTo(...flat(cut(b, a)));
+    }
+    a = b;
+  }
+  g.stroke();
+}
 function cue() {
   const c = G.balls[CUE()], dx = Math.cos(phi), dy = Math.sin(phi), E = .06, off = P.R * 1.25 + .012 + pull * .3;
   const at = d => toCam([c[0] + dy * side * P.R - dx * d * Math.cos(E), c[1] - dx * side * P.R - dy * d * Math.cos(E), P.R * (1 + up) + d * Math.sin(E)]);
@@ -162,6 +176,7 @@ function paint() {
   SIDES.filter(s => !near(s)).forEach(s => rail(s, false));
   [0, 1, 2, 3].forEach(shadow);
   const aiming = phase === 'aim' || phase === 'show' || phase === 'strike';
+  if (phase === 'aim' && G.hint) hintPath();
   if (phase === 'aim' && G.cfg.aid) guide();
   [0, 1, 2, 3].map(i => [i, toCam([...pos(i).slice(0, 2), P.R])[2]]).sort((a, b) => b[1] - a[1]).forEach(([i]) => ball(i));
   SIDES.filter(near).forEach(s => rail(s, true));
@@ -182,6 +197,7 @@ function loop(now) {
     pose = pose.turn(sim, t);
     if (t >= sim.duration) settle();
   }
+  if (phase === 'aim' && G.hint) hintPad();
   const moving = steer(dt); paint();
   if (moving || anim || phase === 'roll') requestAnimationFrame(loop); else running = false;
 }
@@ -196,22 +212,71 @@ function hud() {
   $('game').classList.toggle('busy', !aim); $('gReview').hidden = !shots.length || phase === 'roll' || phase === 'strike';
   $('game').classList.toggle('above', top); $('gTop').textContent = top ? '큐 뒤에서' : '위에서 보기'; $('gAgain').hidden = phase !== 'over';
   $('gFast').hidden = aim || phase === 'over' || phase === 'off'; $('gFast').setAttribute('aria-pressed', fast);
-  tipPad(); pullPad();
+  hintPad(); tipPad(); pullPad();
 }
 function tipPad() {
   $('gTip').firstElementChild.innerHTML = `<circle r="50" fill="${G.turn ? '#f8c62a' : '#f6f0e1'}"/><path d="M-50 0H50M0-50V50" stroke="#6d5f45" stroke-opacity=".45"/><circle r="25" fill="none" stroke="#6d5f45" stroke-dasharray="3 3"/><circle cx="${side * 50}" cy="${-up * 50}" r="8" fill="#1467b0" stroke="#fff" stroke-width="2"/>`;
   const v = [up && `${up > 0 ? '위' : '아래'} ${Math.round(Math.abs(up) * 200)}`, side && `${side > 0 ? '오른쪽' : '왼쪽'} ${Math.round(Math.abs(side) * 200)}`].filter(Boolean).join(', ') || '한가운데';
   $('gTip').setAttribute('aria-valuetext', v); $('gTip').setAttribute('aria-valuenow', Math.round(up * 200));
 }
-const speedOf = p => .6 + 6.4 * Math.pow(p, 1.4);
+const speedOf = p => .6 + 6.4 * Math.pow(p, 1.4), pullOf = v => Math.pow(Math.max(0, v - .6) / 6.4, 1 / 1.4);
 function pullPad() {
   $('gStick').style.transform = `translateY(${pull * 62}%)`; $('gPower').style.height = pull * 100 + '%';
-  const v = speedOf(pull); $('gPull').querySelector('small').innerHTML = pull < .05 ? '당겼다<br>놓기' : `${v < 1.5 ? '살살' : v < 2.5 ? '약하게' : v < 4 ? '보통' : v < 5.6 ? '세게' : '아주 세게'}`;
+  $('gMark').hidden = phase !== 'aim' || !G.hint; if (G.hint) $('gMark').style.top = pullOf(G.hint.speed) * 100 + '%';
+  $('gPull').classList.toggle('hit', onMark());
+  const v = speedOf(pull); $('gPull').querySelector('small').innerHTML = onMark() ? '지금<br>놓으세요' : pull < .05 ? '당겼다<br>놓기' : `${v < 1.5 ? '살살' : v < 2.5 ? '약하게' : v < 4 ? '보통' : v < 5.6 ? '세게' : '아주 세게'}`;
   $('gPull').setAttribute('aria-valuenow', Math.round(pull * 100));
 }
 
+/* ---------- 시합 중 힌트 ---------- */
+let finding = 0; // 길을 찾는 중인 차례(job). 0이면 찾고 있지 않다
+let known = { hint: null }; // 힌트 샷을 굴려 본 결과. 그릴 때마다 다시 계산하지 않게
+function hintRoute() {
+  if (known.hint !== G.hint) {
+    const r = simulate(seat(G.balls, G.turn), G.hint), at = i => cueStory(r.events).seq.find(s => s.ball === i)?.e.t ?? 0;
+    known = { hint: G.hint, frames: r.frames, until: Math.max(at(1), at(2)) };
+  }
+  return known;
+}
+const onHint = () => !!G.hint && phi === G.hint.phi && side === G.hint.side && up === G.hint.up;
+const onMark = () => phase === 'aim' && !!G.hint && Math.abs(pull - pullOf(G.hint.speed)) < .035; // 눈금에 거의 맞으면 맞은 것으로 본다
+function hintPad() {
+  const b = $('gHint'), n = G.hints[G.turn], busy = finding === job, on = onHint();
+  b.textContent = busy ? '찾는 중' : on ? '힌트 보는 중' : G.hint ? '힌트로 겨누기' : n ? `힌트 ${n}번` : '힌트 끝';
+  b.disabled = busy || on || !G.hint && !n; b.classList.toggle('on', on);
+  b.setAttribute('aria-label', busy ? '득점하는 길을 찾는 중' : G.hint ? b.textContent : n ? `힌트 보기. ${n}번 남음` : '힌트를 모두 썼습니다');
+}
+const MATCHED = '겨냥과 당점을 맞췄습니다\n노란 눈금까지 당겼다 놓으세요';
+let lifted = false; // 힌트 길을 다 보여 주려고 위에서 보기로 바꿔 둔 상태
+function lift() { // 큐 뒤에서 길이 화면 밖으로 나가면 이번 샷만 위에서 보여 준다
+  if (top) return;
+  const v = aimView(), b = frameOf(v), { frames, until } = hintRoute();
+  if (frames.every(f => { if (f.t > until) return true; const q = toCam([f.b[0][0], f.b[0][1], 0], b); if (q[2] < NEAR) return false; const [x, y] = flat(q, v); return x > 6 && x < W - 6 && y > 60 && y < H - 6; })) return;
+  face(); top = lifted = true;
+}
+function takeHint() { ({ phi, side, up } = G.hint); pull = 0; lift(); hud(); wake(); }
+$('gHint').onclick = () => {
+  if (phase !== 'aim' || finding === job || charging) return;
+  const me = job, tell = (text, ms) => { say(text); later(ms, () => me === job && phase === 'aim' && $('say').textContent === text && say('')); };
+  if (G.hint) return takeHint();
+  if (!G.hints[G.turn]) return;
+  finding = me; say('득점하는 길을 찾고 있습니다'); hintPad();
+  const it = ways(seat(G.balls, G.turn).map(b => [...b]), needs3()), step = () => {
+    if (me !== job || phase !== 'aim') { if (finding === me) finding = 0; return; } // 기다리지 않고 쳤으면 횟수를 쓰지 않는다
+    const stop = performance.now() + 24; let r;
+    do r = it.next(); while (!r.done && performance.now() < stop);
+    if (!r.done) return later(0, step);
+    finding = 0; const w = r.value[0];
+    if (!w) { hintPad(); return tell('득점하는 길을 못 찾았습니다\n힌트 횟수는 줄지 않았습니다', 3500); }
+    G.hints[G.turn]--; G.hint = { phi: w.phi, speed: w.speed, side: w.side, up: w.up };
+    if (charging || pull > 0) hud(); else takeHint(); // 당기는 중이면 손을 떼게 하지 않는다
+    save(); tell(MATCHED, 4500);
+  };
+  later(40, step);
+};
+
 function newGame(cfg) {
-  G = { cfg, balls: opening(0), scores: [0, 0], turn: 0, run: 0, stat: [{ inn: 0, best: 0, pts: 0 }, { inn: 0, best: 0, pts: 0 }], over: false };
+  G = { cfg, balls: opening(0), scores: [0, 0], turn: 0, run: 0, stat: [{ inn: 0, best: 0, pts: 0 }, { inn: 0, best: 0, pts: 0 }], over: false, hints: [HINTS, HINTS], hint: null };
   shots = []; pose = newPose(); idle = pose.b; cam = null; begin(true); size();
 }
 const taught = () => { try { return !!localStorage.getItem('fourball-game-hint'); } catch { return true; } };
@@ -219,8 +284,10 @@ let job = 0; // 새 시합을 시작하면 지난 시합의 예약된 일을 버
 function begin(fresh) { // 한 차례의 시작
   const me = ++job; anim = null; sim = pending = null; pull = side = up = 0; phase = isAI() ? 'think' : 'aim';
   const b = seat(G.balls, G.turn), d = i => Math.hypot(b[i][0] - b[0][0], b[i][1] - b[0][1]);
-  const aimAt = fresh ? 1 : d(1) < d(2) ? 1 : 2; phi = aimFor(b[0], b[aimAt], 0); face(); hud(); save(); wake();
+  const aimAt = fresh ? 1 : d(1) < d(2) ? 1 : 2; if (lifted) top = lifted = false;
+  phi = aimFor(b[0], b[aimAt], 0); if (G.hint) ({ phi, side, up } = G.hint); face(); if (G.hint) lift(); hud(); save(); wake(); // 새로고침해도 받은 힌트는 남는다
   const who = names()[G.turn], mine = G.cfg.foe !== 'two';
+  if (G.hint) { say(MATCHED); later(4500, () => me === job && phase === 'aim' && say('')); return; }
   if (!isAI() && !taught()) return say(`빨간 공 두 개를 모두 맞히면 1점!\n공을 눌러 겨누고, 큐를 당겼다 놓으세요`); // 첫 샷을 칠 때까지
   if (!isAI()) { say(needs3() ? '3쿠션으로 마무리하세요' : G.run ? '한 번 더 치세요' : mine ? '내 차례입니다' : `${who} 차례입니다`); later(1800, () => me === job && phase === 'aim' && say('')); return; }
   say(needs3() ? '컴퓨터가 3쿠션 마무리를 노립니다' : '컴퓨터가 겨누고 있습니다');
@@ -235,7 +302,7 @@ function begin(fresh) { // 한 차례의 시작
   later(60, think);
 }
 function show(shot) { // 컴퓨터가 겨누고 당겼다 친다
-  phase = 'show'; say(''); const from = phi, turn = Math.atan2(Math.sin(shot.phi - from), Math.cos(shot.phi - from)), power = clamp(Math.pow(Math.max(0, shot.speed - .6) / 6.4, 1 / 1.4), .1, 1);
+  phase = 'show'; say(''); const from = phi, turn = Math.atan2(Math.sin(shot.phi - from), Math.cos(shot.phi - from)), power = clamp(pullOf(shot.speed), .1, 1);
   side = shot.side; up = shot.up;
   animate(.8, u => { phi = from + turn * (u * u * (3 - 2 * u)); }, () => animate(.7, u => { pull = power * Math.sin(Math.min(1, u * 1.25) * Math.PI / 2); }, () => shoot(shot)));
 }
@@ -345,7 +412,7 @@ hold($('gTip'), {
   move(e, dx, dy, c) { const u = $('gTip').clientWidth / 2.3; c.a = clamp(c.a + dx * .6 / u, -.5, .5); c.b = clamp(c.b - dy * .6 / u, -.5, .5); setTip(c.a, c.b); },
   up(e, c, cancel) { if (c.moved || cancel) return; const r = $('gTip').getBoundingClientRect(), u = r.width / 2.3; setTip((e.clientX - r.left - r.width / 2) / u, -(e.clientY - r.top - r.height / 2) / u); },
 });
-const fire = () => { if (pull < .06) { pull = 0; pullPad(); return; } shoot({ phi, speed: speedOf(pull), side, up }); };
+const fire = () => { if (pull < .06) { pull = 0; pullPad(); return; } shoot({ phi, speed: onMark() ? G.hint.speed : speedOf(pull), side, up }); };
 hold($('gPull'), {
   down(e, c) { c.range = pullRange(e, $('gPull').clientHeight * .72); },
   move(e, dx, dy, c) { pull = clamp((e.clientY - c.y0) / c.range, 0, 1); pullPad(); },
@@ -360,7 +427,7 @@ for (const [id, d] of [['gL', 1], ['gR', -1]]) { // 누르고 있으면 계속 �
 }
 const hurry = () => { fast = !fast; hud(); wake(); };
 $('gFast').onclick = hurry; cv.addEventListener('click', () => { if (phase === 'roll') hurry(); });
-$('gTop').onclick = () => { if (!top) face(); top = !top; hud(); wake(); };
+$('gTop').onclick = () => { if (!top) face(); top = !top; lifted = false; hud(); wake(); };
 
 /* PC 자판: 스페이스를 누르고 있으면 큐가 당겨지고, 떼면 친다 */
 let charging = false; const uncharge = () => { if (!charging) return; charging = false; anim = null; pull = 0; pullPad(); wake(); };
