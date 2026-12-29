@@ -1,7 +1,7 @@
 'use strict';
-// 당점 알아보기: 내 공의 다섯 자리를 골라, 거기를 치면 공이 어떻게 가는지 실제 계산으로 보여 준다
+// 당점·두께 알아보기: 다섯 가지 중 하나를 고르면 공이 어떻게 가는지 실제 계산으로 보여 준다
 {
-const { P, simulate, frameAt, newPose } = Billiards;
+const { P, simulate, aimFor, frameAt, newPose } = Billiards;
 const SPOTS = [
   { name: '가운데', side: 0, up: 0, head: '조금만 따라갑니다',
     text: '처음에는 미끄러지다가 천에 쓸려 조금씩 앞으로 구릅니다. 그래서 빨간 공을 맞힌 뒤에도 앞으로 조금 나갑니다. 그 자리에 세우고 싶으면 가운데보다 살짝 아래를 치세요.', use: '처음 연습할 때, 두께만 신경 쓰고 싶을 때', preset: 5 },
@@ -14,10 +14,28 @@ const SPOTS = [
   { name: '오른쪽', side: .4, up: 0, head: '쿠션을 맞고 오른쪽으로 꺾입니다',
     text: '공이 팽이처럼 옆으로 돕니다. 쿠션에 닿기 전까지는 거의 똑바로 가고, 쿠션을 맞는 순간 회전이 걸려 오른쪽으로 튑니다.', use: '쿠션을 맞은 뒤 나가는 각도를 바꾸고 싶을 때', preset: 6 },
 ];
+// 두께. k는 두 공의 중심이 어긋난 정도(공 지름 단위, + = 빨간 공의 오른쪽을 맞힘)이고 겹치는 두께는 1 - k
+const CUTS = [
+  { name: '정면', k: 0, head: '빨간 공이 곧장 나갑니다',
+    text: '두 공이 완전히 겹치게 맞힙니다. 힘이 거의 다 넘어가서 빨간 공은 똑바로 빠르게 나가고, 내 공은 조금만 따라갑니다.', use: '빨간 공을 똑바로 보내고 싶을 때' },
+  { name: '3/4', k: .25, head: '빨간 공은 빠르게, 내 공은 느리게',
+    text: '두껍게 맞히는 것입니다. 빨간 공은 앞쪽으로 빠르게 나가고, 힘을 많이 넘겨준 내 공은 오른쪽으로 천천히 빠집니다.', use: '내 공을 멀리 보내지 않고 가까이 두고 싶을 때' },
+  { name: '1/2', k: .5, head: '내 공이 가장 많이 꺾입니다',
+    text: '절반만 겹치게 맞힙니다. 두 공이 양쪽으로 넓게 갈라지고, 다섯 가지 가운데 내 공이 가장 크게 꺾입니다.', use: '내 공의 방향을 크게 바꾸고 싶을 때, 처음 겨냥을 익힐 때' },
+  { name: '1/4', k: .75, head: '내 공은 빠르게, 빨간 공은 옆으로',
+    text: '얇게 맞히는 것입니다. 힘을 조금만 넘겨줘서 내 공은 빠르게 계속 나아가고, 빨간 공은 왼쪽으로 많이 비껴 나갑니다.', use: '내 공을 멀리 보내 쿠션까지 쓰고 싶을 때' },
+  { name: '얇게', k: .9, head: '스치듯 지나갑니다',
+    text: '가장자리만 살짝 맞힙니다. 내 공은 조금만 꺾이고 힘도 거의 그대로 남습니다. 빨간 공은 옆으로 느리게 움직입니다. 조금만 빗나가도 아예 맞지 않으니 조심하세요.', use: '내 공이 가던 길을 거의 그대로 살리고 싶을 때' },
+];
 // 그림에 쓰는 샷. 위아래는 빨간 공을 정면으로, 좌우는 쿠션으로 똑바로 친다. 당구대 긴 쪽(+x)이 그림의 위쪽
 const FAR = [[.06, .06], [.06, 1.2]], SPAN = 1.16;
-function demo({ side, up }, rail = side !== 0) {
-  const y = P.W / 2, x = rail ? P.L - P.R - .8 : .7;
+function demo({ side = 0, up = .2, k }, rail = side !== 0) {
+  const y = P.W / 2;
+  if (k !== undefined) { // 두께: 구르는 공으로 빨간 공의 오른쪽을 맞힌다
+    const x = .7, cue = [x, y], red = [x + .4, y];
+    return { sim: simulate([cue, red, ...FAR], { phi: aimFor(cue, red, k), speed: 2, side, up }, { maxT: 1 }), k, x, y, end: .7, from: x - .06 };
+  }
+  const x = rail ? P.L - P.R - .8 : .7;
   const sim = simulate([[x, y], rail ? [.5, .06] : [x + .4, y], ...FAR], { phi: 0, speed: rail ? 2.1 : 2.3, side, up }, { maxT: 1.3 });
   return { sim, rail, x, y, end: rail ? 1.2 : 1.25, from: rail ? P.L + .07 - SPAN : x - .16 };
 }
@@ -27,23 +45,41 @@ function tipLine(side, up) {
   const b = Math.abs(side) > .06 ? `쿠션을 맞고 ${side > 0 ? '오른쪽' : '왼쪽'}으로 꺾입니다` : '';
   return [a, b].filter(Boolean).join('\n') || '맞힌 뒤 조금만 따라갑니다';
 }
-globalThis.Tips = { SPOTS, demo, tipLine };
+globalThis.Tips = { SPOTS, CUTS, demo, tipLine };
 
 if (globalThis.document) {
   const $ = id => document.getElementById(id), cv = $('tipDemo'), g = cv.getContext('2d'), sheet = $('tipSheet');
   const still = matchMedia('(prefers-reduced-motion:reduce)');
-  let at = 0, now = null, ghost = null, pose = null, t = 0, last = 0;
-  $('tipPick').replaceChildren(...SPOTS.map((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => choose(i); return b; }));
-  function choose(i) {
-    const s = SPOTS[i]; at = i; now = demo(s); t = still.matches ? now.end : -.5; pose = newPose();
-    const mid = demo(SPOTS[0], now.rail); ghost = i ? frameAt(mid.sim, mid.end)[0] : null;
-    [...$('tipPick').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
-    $('tipBall').innerHTML = `<circle r="50" fill="#f6f0e1"/><path d="M-50 0H50M0-50V50" stroke="#a7977a" stroke-opacity=".5"/><circle r="25" fill="none" stroke="#8f7f62" stroke-dasharray="3 3"/>` +
-      SPOTS.map((q, j) => `<circle cx="${q.side * 50}" cy="${-q.up * 50}" r="${j === i ? 8 : 4}" fill="${j === i ? '#1467b0' : '#b9a98a'}" ${j === i ? 'stroke="#fff" stroke-width="2"' : ''}/>`).join('');
-    $('tipHead').textContent = s.head; $('tipText').textContent = s.text; $('tipUse').textContent = s.use;
-    $('tipGhost').hidden = !i; $('tipTry').lastElementChild.textContent = Practice.preset(s.preset); paint();
+  const TOPICS = {
+    tip: { list: SPOTS, title: '당점 알아보기', left: '큐 쪽에서 본 내 공', note: '하얀 점선 동그라미는 가운데를 쳤을 때 오는 자리입니다.', other: '두께 알아보기', about: '빨간 공을 얼마나 겹쳐 맞히느냐에 따라 달라지는 길' },
+    thick: { list: CUTS, title: '두께 알아보기', left: '큐 쪽에서 본 두 공', note: '노란 선은 내 공, 분홍 선은 빨간 공이 간 길입니다.', other: '당점 알아보기', about: '내 공의 어디를 치느냐에 따라 달라지는 길' },
+  };
+  const seen = { tip: 0, thick: 2 }; // 주제마다 마지막으로 고른 것. 두께는 가장 익히기 좋은 1/2부터
+  let topic = 'tip', now = null, ghost = null, pose = null, t = 0, last = 0;
+  function turn(to) { // 주제를 바꾼다
+    const o = TOPICS[topic = to]; sheet.dataset.topic = to;
+    $('tipT').textContent = o.title; $('tipLeft').textContent = o.left; $('tipGhost').textContent = o.note;
+    $('tipOther').firstChild.textContent = o.other; $('tipOther').lastElementChild.textContent = o.about;
+    for (const e of sheet.querySelectorAll('[data-for]')) e.hidden = e.dataset.for !== to;
+    $('tipPick').replaceChildren(...o.list.map((s, i) => { const b = document.createElement('button'); b.textContent = s.name; b.onclick = () => choose(i); return b; }));
+    choose(seen[to]); sheet.scrollTop = 0;
   }
-  $('tipBall').onclick = e => { // 그림의 공을 눌러도 가장 가까운 자리가 골라진다
+  const spotsArt = i => `<circle r="50" fill="#f6f0e1"/><path d="M-50 0H50M0-50V50" stroke="#a7977a" stroke-opacity=".5"/><circle r="25" fill="none" stroke="#8f7f62" stroke-dasharray="3 3"/>` +
+    SPOTS.map((q, j) => `<circle cx="${q.side * 50}" cy="${-q.up * 50}" r="${j === i ? 8 : 4}" fill="${j === i ? '#1467b0' : '#b9a98a'}" ${j === i ? 'stroke="#fff" stroke-width="2"' : ''}/>`).join('');
+  function cutArt(i) { // 겹친 부분을 노랗게 칠해 두께를 보여 준다
+    const R = 25, d = CUTS[i].k * 2 * R, x = d / 2;
+    return `<clipPath id="tipLens"><circle cx="${-x}" r="${R}"/></clipPath><circle cx="${-x}" r="${R}" fill="#d92f28"/><circle cx="${x}" r="${R}" fill="#f6f0e1" fill-opacity=".28"/>
+      <g clip-path="url(#tipLens)"><circle cx="${x}" r="${R}" fill="#f8c62a"/></g><circle cx="${x}" r="${R}" fill="none" stroke="#f6f0e1" stroke-width="2"/><path d="M${x} -5v10" stroke="#35160f" stroke-width="2"/>`;
+  }
+  function choose(i) {
+    const s = TOPICS[topic].list[i], cut = topic === 'thick'; seen[topic] = i; now = demo(s); t = still.matches ? now.end : -.5; pose = newPose();
+    const mid = demo(SPOTS[0], now.rail); ghost = i && !cut ? frameAt(mid.sim, mid.end)[0] : null;
+    [...$('tipPick').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+    $('tipBall').innerHTML = cut ? cutArt(i) : spotsArt(i);
+    $('tipHead').textContent = s.head; $('tipText').textContent = s.text; $('tipUse').textContent = s.use;
+    $('tipGhost').hidden = !i && !cut; $('tipTry').lastElementChild.textContent = cut ? `빨간 공 A의 ${i ? '오른쪽을 ' : ''}${i === 4 ? '얇게' : s.name + (i ? '만큼' : '으로')} 맞힙니다` : Practice.preset(s.preset); paint();
+  }
+  $('tipBall').onclick = e => { if (topic === 'thick') return; // 그림의 공을 눌러도 가장 가까운 자리가 골라진다
     const r = $('tipBall').getBoundingClientRect(), u = Math.min(r.width, r.height) / 2.2, x = (e.clientX - r.left - r.width / 2) / u, y = -(e.clientY - r.top - r.height / 2) / u;
     choose(SPOTS.map((s, i) => [Math.hypot(s.side - x, s.up - y), i]).sort((a, b) => a[0] - b[0])[0][1]);
   };
@@ -55,10 +91,11 @@ if (globalThis.document) {
     g.fillStyle = '#1467b0'; g.fillRect(0, 0, W, H);
     if (now.rail) { const y = xy([P.L, 0])[1]; g.fillStyle = '#74402a'; g.fillRect(0, 0, W, y); g.fillStyle = '#0a3a68'; g.fillRect(0, y - 5, W, 5); }
     // 지나온 길: 맞기 전은 흰색, 맞은 뒤는 노란색
-    const hit = now.sim.events[0].t, line = (a, b, color) => {
-      g.beginPath(); for (const f of now.sim.frames) if (f.t >= a - .008 && f.t <= b) g.lineTo(...xy(f.b[0]));
+    const hit = now.sim.events[0].t, line = (a, b, color, i = 0) => {
+      g.beginPath(); for (const f of now.sim.frames) if (f.t >= a - .008 && f.t <= b) g.lineTo(...xy(f.b[i]));
       g.strokeStyle = color; g.lineWidth = 3; g.lineCap = g.lineJoin = 'round'; g.stroke();
     };
+    if (now.k !== undefined && T > hit) line(hit, T, '#ffaba0', 1);
     line(0, Math.min(T, hit), 'rgba(255,255,255,.75)'); if (T > hit) line(hit, T, '#ffe27a');
     if (!now.rail && T > hit) { g.globalAlpha = .35; g.fillStyle = '#d92f28'; g.beginPath(); g.arc(...xy([now.x + .4, now.y]), R, 0, 7); g.fill(); g.globalAlpha = 1; } // 빨간 공이 있던 자리
     if (ghost) { g.setLineDash([3, 3]); g.lineWidth = 1.5; g.strokeStyle = '#fff'; g.beginPath(); g.arc(...xy(ghost), R, 0, 7); g.stroke(); g.setLineDash([]); }
@@ -75,11 +112,12 @@ if (globalThis.document) {
     if (!still.matches) { t += Math.min(.1, (time - last) / 1000) * .6; last = time; if (t > now.end + .9) t = -.3; const real = t; t = Math.min(t, now.end); paint(); t = real; }
     requestAnimationFrame(loop);
   }
-  function open() {
+  function open(to) {
     $('tipTry').hidden = !$('game').hidden; // 시합 중에는 연습 화면으로 보내지 않는다
-    sheet.showModal(); sheet.scrollTop = 0; choose(at); last = performance.now(); requestAnimationFrame(loop);
+    sheet.showModal(); turn(to); last = performance.now(); requestAnimationFrame(loop);
   }
-  for (const b of document.querySelectorAll('[data-tips]')) b.onclick = open;
-  $('tipTry').onclick = () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); Practice.preset(SPOTS[at].preset, true); };
+  for (const b of document.querySelectorAll('[data-learn]')) b.onclick = () => open(b.dataset.learn);
+  $('tipOther').onclick = () => turn(topic === 'tip' ? 'thick' : 'tip');
+  $('tipTry').onclick = () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); const s = TOPICS[topic].list[seen[topic]]; topic === 'thick' ? Practice.preset(0, true, s.k) : Practice.preset(s.preset, true); };
 }
 }

@@ -48,11 +48,11 @@ header{grid-area:head;display:flex;gap:6px}
 /* 당점 판 귀퉁이의 물음표. 고를 수 있는 자리(점선 안)는 가리지 않는다 */
 .ask{width:40px;height:40px;padding:0;border-radius:50%;display:grid;place-items:center;background:none!important}
 .ask i{width:26px;height:26px;border-radius:50%;background:var(--ivory);color:var(--dark);font:600 16px/26px "IBM Plex Sans KR",sans-serif;text-align:center}
-#tipAsk{grid-area:tip;place-self:start end;margin:-5px -5px 0 0;z-index:1}#gTipBox{position:relative}#gTipBox .ask{position:absolute;top:-4px;right:-4px}
+#tipAsk{grid-area:tip;place-self:start end;margin:-5px -5px 0 0;z-index:1}#gTipBox,#thickBox{position:relative}#gTipBox .ask,#thickBox .ask{position:absolute;top:-4px;right:-4px}
 .link{height:auto;min-height:44px;padding:0 12px;margin-top:6px;display:block;font-weight:600}
 #tipShow{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px;margin:14px 0}
 #tipShow figure{margin:0;display:grid;grid-template-rows:1fr auto;gap:4px;font-size:13px;color:var(--soft);text-align:center}
-#tipBall{width:100%;max-width:170px;margin:auto;cursor:pointer}#tipDemo{width:100%;height:200px;border-radius:10px;display:block}
+#tipBall{width:100%;max-width:170px;margin:auto}[data-topic=tip] #tipBall{cursor:pointer}#tipDemo{width:100%;height:200px;border-radius:10px;display:block}
 #tipPick{grid-column:1/-1;display:flex;gap:5px}#tipPick button{flex:1;padding:0}
 #tipSay{grid-column:1/-1;display:grid;gap:6px;align-content:start}#tipHead{font-size:19px;line-height:1.3;color:var(--yellow)}
 .short #nudgeL,.short #nudgeR{display:none}
@@ -117,7 +117,7 @@ svg{display:block}
 #target{flex:none;width:62px;height:100%;padding:0;display:grid;place-content:center;justify-items:center;gap:4px;font-size:13px;line-height:1.2;white-space:normal}
 #target span{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:600;color:#fff}
 #aim .icon{height:100%;width:44px}
-#thick{flex:1;height:100%}
+#thickBox{flex:1;height:100%}#thick{height:100%}
 #thick svg{position:absolute;inset:0 0 20px;width:100%;height:calc(100% - 20px)}
 #replay input{flex:1 0 100%}
 #replay button{flex:1;font-size:15px;padding:0 4px}
@@ -223,7 +223,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
 
   <div id="side">
     <div class="pad" id="tip" tabindex="0" role="slider" aria-label="당점. 화살표 키로 옮깁니다"><svg viewBox="-60 -56 120 112"></svg><small id="tipVal"></small></div>
-    <button id="tipAsk" class="ask" data-tips aria-label="당점 알아보기" aria-haspopup="dialog"><i>?</i></button>
+    <button id="tipAsk" class="ask" data-learn="tip" aria-label="당점 알아보기" aria-haspopup="dialog"><i>?</i></button>
     <div class="pad" id="speed" tabindex="0" role="slider" aria-label="세기" aria-valuemin="0.5" aria-valuemax="8"><div id="fill"></div><small id="speedVal"></small></div>
     <button id="go">치기</button>
   </div>
@@ -237,7 +237,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
     <div id="aim">
       <button id="target" aria-label="맞힐 공 바꾸기"></button>
       <button id="nudgeL" class="icon" aria-label="왼쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
-      <div class="pad" id="thick" tabindex="0" role="slider" aria-label="두께" aria-valuemin="-115" aria-valuemax="115"><svg></svg><small id="thickVal"></small></div>
+      <div id="thickBox"><div class="pad" id="thick" tabindex="0" role="slider" aria-label="두께" aria-valuemin="-115" aria-valuemax="115"><svg></svg><small id="thickVal"></small></div><button class="ask" data-learn="thick" aria-label="두께 알아보기" aria-haspopup="dialog"><i>?</i></button></div>
       <button id="nudgeR" class="icon" aria-label="오른쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
     <div id="ways" hidden>
@@ -270,7 +270,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   <button id="gReview" aria-haspopup="dialog" hidden>지난 샷 복기</button>
   <button id="gFast" aria-pressed="false" hidden>빨리 보기</button>
   <button id="gAgain" class="big" hidden>한 판 더</button>
-  <div id="gLeft"><button id="gHint"></button><button id="gTop"></button><div id="gTipBox"><div class="pad" id="gTip" tabindex="0" role="slider" aria-label="당점" aria-valuenow="0"><svg viewBox="-57.5 -57.5 115 115"></svg></div><button class="ask" data-tips aria-label="당점 알아보기" aria-haspopup="dialog"><i>?</i></button></div></div>
+  <div id="gLeft"><button id="gHint"></button><button id="gTop"></button><div id="gTipBox"><div class="pad" id="gTip" tabindex="0" role="slider" aria-label="당점" aria-valuenow="0"><svg viewBox="-57.5 -57.5 115 115"></svg></div><button class="ask" data-learn="tip" aria-label="당점 알아보기" aria-haspopup="dialog"><i>?</i></button></div></div>
   <div id="gMid"><button id="gL" class="icon" aria-label="왼쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button id="gR" class="icon" aria-label="오른쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div>
   <div id="gRight"><div class="pad" id="gPull" tabindex="0" role="slider" aria-label="큐 당기기. 아래 화살표로 당기고 엔터로 칩니다" aria-valuemin="0" aria-valuemax="100"><div id="gPower"></div><i id="gMark" hidden></i><div id="gStick"></div><small></small></div></div>
 </section>
@@ -289,7 +289,8 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   <dl>
     <div><dt>치는 법</dt><dd>화면을 좌우로 끌어 겨누고 위아래로 끌어 눈높이를 바꿉니다. 공을 누르면 그 공을 바로 겨눕니다. 오른쪽 큐를 아래로 당겼다 놓으면 당긴 만큼 세게 치고, 위로 되돌려 놓으면 취소됩니다. 빨리 보기를 누르면 공이 4배 빨리 구르고, 다시 누르면 원래 속도로 돌아옵니다.</dd></div>
 <div class="pc"><dt>자판과 마우스</dt><dd>스페이스를 누르고 있으면 큐가 당겨지고, 떼면 칩니다. 그만두려면 Esc를 누르세요. 화살표나 휠로 조금씩 겨누고, 화면 가운데의 큐를 마우스로 당겨서 칠 수도 있습니다.</dd></div>
-    <div><dt>당점</dt><dd>왼쪽 아래 동그라미의 파란 점이 큐로 칠 자리입니다. 끌거나 눌러서 옮깁니다. <button class="link" data-tips aria-haspopup="dialog">그림으로 당점 알아보기</button></dd></div>
+    <div><dt>두께</dt><dd>빨간 공을 얼마나 겹치게 맞히느냐입니다. 겨냥선 끝의 하얀 동그라미와 빨간 공이 겹쳐 보이는 만큼입니다. <button class="link" data-learn="thick" aria-haspopup="dialog">그림으로 두께 알아보기</button></dd></div>
+    <div><dt>당점</dt><dd>왼쪽 아래 동그라미의 파란 점이 큐로 칠 자리입니다. 끌거나 눌러서 옮깁니다. <button class="link" data-learn="tip" aria-haspopup="dialog">그림으로 당점 알아보기</button></dd></div>
     <div><dt>힌트</dt><dd>내 차례에 한 판에 3번까지 볼 수 있습니다. 누르면 득점하기 쉬운 길이 노란 선으로 나오고, 겨냥과 당점이 맞춰집니다. 큐를 노란 눈금까지 당겼다 놓으세요. 둘이서 칠 때는 한 사람에 3번씩입니다.</dd></div>
     <div><dt>규칙</dt><dd>빨간 공 두 개를 모두 맞히면 1점이고 이어서 칩니다. 하나라도 못 맞히면 차례가 넘어가고, 상대 공을 건드리면 1점을 잃습니다. 3쿠션으로 끝내기를 고르면, 점수를 채운 뒤 마지막 한 번은 두 번째 빨간 공을 맞히기 전에 쿠션을 세 번 이상 맞혀야 이깁니다.</dd></div>
   </dl>
@@ -342,15 +343,24 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
 </dialog>
 <dialog id="tipSheet" aria-labelledby="tipT">
   <div class="top"><h2 id="tipT">당점 알아보기</h2><button data-close>닫기</button></div>
-  <p>당점은 큐로 <b>내 공을 치는 자리</b>입니다. 똑같이 겨눠도 어디를 치느냐에 따라, 무언가를 맞힌 뒤 내 공이 가는 길이 달라집니다.</p>
+  <p data-for="thick">두께는 내 공과 빨간 공이 <b>겹치는 정도</b>입니다. 얼마나 겹치게 맞히느냐에 따라 두 공이 갈라지는 방향과 빠르기가 달라집니다.</p>
+  <p data-for="tip">당점은 큐로 <b>내 공을 치는 자리</b>입니다. 똑같이 겨눠도 어디를 치느냐에 따라, 무언가를 맞힌 뒤 내 공이 가는 길이 달라집니다.</p>
   <div id="tipShow">
-    <figure><svg id="tipBall" viewBox="-55 -55 110 110" aria-hidden="true"></svg><figcaption>큐 쪽에서 본 내 공</figcaption></figure>
+    <figure><svg id="tipBall" viewBox="-55 -55 110 110" aria-hidden="true"></svg><figcaption id="tipLeft"></figcaption></figure>
     <figure><canvas id="tipDemo" aria-hidden="true"></canvas><figcaption>위에서 본 당구대</figcaption></figure>
-    <div id="tipPick" role="group" aria-label="칠 자리"></div>
-    <div id="tipSay" aria-live="polite"><strong id="tipHead"></strong><p id="tipText"></p><p><b>이럴 때 씁니다</b> <span id="tipUse"></span></p><p class="note" id="tipGhost">하얀 점선 동그라미는 가운데를 쳤을 때 오는 자리입니다.</p></div>
+    <div id="tipPick" role="group" aria-labelledby="tipT"></div>
+    <div id="tipSay" aria-live="polite"><strong id="tipHead"></strong><p id="tipText"></p><p><b>이럴 때 씁니다</b> <span id="tipUse"></span></p><p class="note" id="tipGhost"></p></div>
   </div>
-  <div class="list"><button id="tipTry">연습 화면에서 쳐 보기<small></small></button></div>
-  <dl>
+  <div class="list"><button id="tipTry">연습 화면에서 쳐 보기<small></small></button><button id="tipOther"> <small></small></button></div>
+  <dl data-for="thick">
+    <div><dt>그림 보는 법</dt><dd>왼쪽 그림에서 노란 부분이 겹친 두께입니다. 1/2이면 공 너비의 절반이 겹칩니다.</dd></div>
+    <div><dt>연습 화면에서 맞추기</dt><dd>화면에 겹쳐 그려진 두 공이 두께 판입니다. 좌우로 끌면 조금씩 바뀌고, 누르면 그 두께로 바로 갑니다.</dd></div>
+    <div><dt>시합에서 맞추기</dt><dd>겨냥선 끝의 하얀 동그라미가 빨간 공에 닿는 순간의 내 공입니다. 동그라미와 빨간 공이 겹쳐 보이는 만큼이 두께입니다. 겨냥선이 안 보이면 시합 설정에서 켜세요.</dd></div>
+    <div><dt>절반 두께를 쉽게 겨누려면</dt><dd>내 공의 한가운데가 빨간 공의 가장자리를 향하게 하세요. 그러면 딱 1/2입니다.</dd></div>
+    <div><dt>왼쪽을 맞히면</dt><dd>그림과 좌우가 반대입니다. 빨간 공은 오른쪽으로, 내 공은 왼쪽으로 갑니다. 빨간 공은 늘 맞은 쪽의 반대편으로 나갑니다.</dd></div>
+    <div><dt>당점과 함께 쓰기</dt><dd>먼저 두께로 빨간 공이 갈 길과 두 공의 빠르기를 정하고, 당점으로 내 공이 맞힌 뒤 갈 길을 다듬는다고 생각하면 쉽습니다.</dd></div>
+  </dl>
+  <dl data-for="tip">
     <div><dt>당점 판 쓰는 법</dt><dd>파란 점이 큐가 닿는 자리입니다. 끌면 조금씩 움직이고, 누르면 그 자리로 바로 갑니다. 점선 밖은 큐가 미끄러지기 쉬워 고를 수 없습니다. 연습 화면에 나오는 숫자는 가운데에서 떨어진 정도이고, 100이면 점선 위입니다.</dd></div>
     <div><dt>처음이라면</dt><dd>가운데에 두고 두께와 세기부터 익히세요. 그다음 위나 아래를 한 번씩 쳐 보면 차이가 잘 보입니다.</dd></div>
     <div><dt>아래를 쳤는데 안 돌아온다면</dt><dd>공이 천 위를 가는 동안 뒤로 도는 회전이 줄어듭니다. 맞힐 공이 멀수록 더 세게 치거나 더 아래를 치세요. 빨간 공을 얇게 맞히면 뒤로 오지 않고 옆으로 빠집니다.</dd></div>
@@ -360,7 +370,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
 </dialog>
 <dialog id="moreSheet" aria-labelledby="moreT">
   <div class="top"><h2 id="moreT">4구 길 실험대</h2><button data-close>닫기</button></div>
-  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="cmpMore" aria-haspopup="dialog">두께나 당점 바꿔 비교하기<small>값을 바꾸면 길이 어떻게 달라지는지 겹쳐 봅니다</small></button><button data-tips aria-haspopup="dialog">당점 알아보기<small>내 공의 어디를 치면 어떻게 가는지 그림으로 봅니다</small></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 생각해 보고 칩니다</small></button></div>
+  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="cmpMore" aria-haspopup="dialog">두께나 당점 바꿔 비교하기<small>값을 바꾸면 길이 어떻게 달라지는지 겹쳐 봅니다</small></button><button data-learn="thick" aria-haspopup="dialog">두께 알아보기<small>빨간 공을 얼마나 겹쳐 맞히면 어떻게 갈라지는지 그림으로 봅니다</small></button><button data-learn="tip" aria-haspopup="dialog">당점 알아보기<small>내 공의 어디를 치면 어떻게 가는지 그림으로 봅니다</small></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 생각해 보고 칩니다</small></button></div>
   <dl>
     <div><dt>당구대</dt><dd>공이나 빈 곳을 누르면 그쪽을 바로 겨눕니다. 빈 곳을 끌면 겨누는 방향이 조금씩 돌아가고, 공을 끌면 옮겨집니다.</dd></div>
 <div class="pc"><dt>자판과 마우스</dt><dd>스페이스로 치고 Ctrl+Z로 되돌립니다. 좌우 화살표나 휠로 조금씩 겨누고, 위아래 화살표로 세기를 바꿉니다.</dd></div>
@@ -960,7 +970,7 @@ try {
 globalThis.Practice = {
   load: s => { hide = false; $('hint').hidden = true; edit(() => { S = { preset: -1, balls: s.balls.map(b => [...b]), target: 1, phi: s.phi, speed: s.speed, side: s.side, up: s.up, compare: 'none' }; pickTarget(); }); if (s.kind === 'score' || s.kind === 'win') review = null; else search(true, s.need3); queue(); },
   pause: () => { play.on = false; }, show: () => layout(), buttonHas,
-  preset: (i, go) => { if (go) edit(() => { S = fromPreset(i); }, true); return PRESETS[i].name; }, // 예제 이름을 알려 주고, go면 연다
+  preset: (i, go, k) => { if (go) edit(() => { S = fromPreset(i); if (k !== undefined) { S.compare = 'none'; setK(k); } }, true); return PRESETS[i].name; }, // 예제 이름을 알려 주고, go면 연다. k를 주면 그 두께로 겨눈다
 };
 readLayouts();
 const ro = new ResizeObserver(layout); ro.observe($('app'));

@@ -107,6 +107,17 @@ test('당점 설명: 그림 속 공이 설명한 대로 움직인다', () => {
   assert.match(tipLine(0, -.4), /뒤로/); assert.match(tipLine(.3, .3), /앞으로[^]*오른쪽/); assert.match(tipLine(0, 0), /조금만/);
 });
 
+test('두께 설명: 그림 속 공이 설명한 대로 갈라진다', () => {
+  const { CUTS, demo } = globalThis.Tips, all = CUTS.map(c => {
+    const { sim, end, y } = demo(c), h = sim.events[0], [a, b] = [end - .05, end].map(t => Billiards.frameAt(sim, t)), v = i => Math.hypot(b[i][0] - a[i][0], b[i][1] - a[i][1]);
+    assert.ok(Math.abs(h.offset ?? 0) - c.k < .02 && sim.events.length >= 1);
+    return { cue: v(0), red: v(1), cueSide: b[0][1] - y, turn: -h.out[0], redTurn: h.out[1] };
+  });
+  for (let i = 1; i < 5; i++) assert.ok(all[i].cue > all[i - 1].cue && all[i].red < all[i - 1].red && all[i].redTurn > all[i - 1].redTurn, CUTS[i].name); // 얇을수록 내 공은 빠르고 빨간 공은 느리고 옆으로
+  assert.ok(all.slice(1).every(a => a.cueSide < -.05)); // 오른쪽(-y)으로 빠진다
+  assert.equal(Math.max(...all.map(a => a.turn)), all[2].turn); // 절반일 때 가장 많이 꺾인다
+});
+
 test('시합 힌트: 남은 횟수와 받은 길은 저장되고, 치고 나면 길만 사라진다', () => {
   const hint = { phi: 1, speed: 2.4, side: .1, up: -.2 }, G = checkGame({ G: game({ hints: [1, 3], hint }) }).G;
   assert.deepEqual([G.hints, G.hint], [[1, 3], hint]);
