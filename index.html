@@ -155,10 +155,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 #game #gFast[aria-pressed=true]{background:var(--ivory)}
 /* 큰 화면(game.js의 wide와 같은 조건): 조절판을 키우고 가운데 큐 가까이 모은다. 위에서 볼 때는 당구대를 가리지 않게 양옆으로 */
 @media(min-width:1000px) and (min-height:600px){
-  #gLeft{width:170px;left:calc(50% - 360px)}#gRight{width:110px;right:calc(50% - 360px)}#gPull{height:300px}#gMid{left:calc(50% - 100px);right:calc(50% - 100px)}
+  #gLeft{width:170px;left:max(calc(50% - 360px),calc(var(--l) + 178px))}#gRight{width:110px;right:calc(50% - 360px)}#gPull{height:300px}#gMid{left:calc(50% - 100px);right:calc(50% - 100px)}
   #gTop{position:fixed;left:var(--l);bottom:var(--b);width:170px}.above #gLeft{left:var(--l);bottom:calc(var(--b) + 52px)}.above #gRight{right:var(--r)}
 }
-@media(orientation:landscape){#gFast{left:var(--l);right:auto;bottom:auto;top:calc(var(--t) + 58px);width:auto;height:44px}} /* 눕히면 당구대를 가리지 않는 왼쪽 위 */
+@media(orientation:landscape){#gReview{top:calc(var(--t) + 108px)}#gFast{left:var(--l);right:auto;bottom:auto;top:calc(var(--t) + 58px);width:auto;height:44px}} /* 눕히면 당구대를 가리지 않는 왼쪽 위 */
+@media(orientation:landscape) and (max-height:350px){#say{left:130px;right:10px;max-width:calc(100% - 140px);font-size:17px}} /* 낮은 화면에서는 힌트 버튼을 비켜 선다 */
 .big.warn{background:var(--red)!important;color:#fff;font-size:22px}
 .opt{display:grid;gap:6px}.opt>div{display:flex;gap:6px}.opt button{flex:1;padding:0 4px}
 .big{width:100%;height:56px;background:var(--yellow)!important;color:var(--dark);font:400 25px/1 var(--sign)}
