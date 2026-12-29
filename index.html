@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>4구 길 실험대</title>
-<meta name="claude:search" content="휴대폰에서 하는 4구 당구. 연습 화면에서는 두께·당점·세기를 바꾸면 공이 갈 길이 바로 그려지고, 시합 화면에서는 큐 뒤 눈높이에서 겨누고 큐를 당겼다 놓아 컴퓨터(초보·중수·고수)나 옆 사람과 점수를 겨룬다. 짙은 나무색과 파란 당구대. Korean four-ball carom billiards (sagu) game and shot simulator, first-person cue view.">
+<meta name="claude:search" content="휴대폰과 PC에서 하는 4구 당구. 연습 화면에서는 두께·당점·세기를 바꾸면 공이 갈 길이 바로 그려지고, 시합 화면에서는 큐 뒤 눈높이에서 겨누고 큐를 당겼다 놓아 컴퓨터(초보·중수·고수)나 옆 사람과 점수를 겨룬다. 짙은 나무색과 파란 당구대. Korean four-ball carom billiards (sagu) game and shot simulator, first-person cue view.">
 <meta name="theme-color" content="#35160f">
-<meta name="description" content="휴대폰에서 바로 치는 4구 당구. 컴퓨터나 옆 사람과 시합하고, 공이 갈 길을 보면서 연습하세요.">
+<meta name="description" content="휴대폰과 PC에서 바로 치는 4구 당구. 컴퓨터나 옆 사람과 시합하고, 공이 갈 길을 보면서 연습하세요.">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://goguma613.github.io/fourball/">
 <meta property="og:title" content="4구 길 실험대">
-<meta property="og:description" content="휴대폰에서 바로 치는 4구 당구. 컴퓨터나 옆 사람과 시합하고, 공이 갈 길을 보면서 연습하세요.">
+<meta property="og:description" content="휴대폰과 PC에서 바로 치는 4구 당구. 컴퓨터나 옆 사람과 시합하고, 공이 갈 길을 보면서 연습하세요.">
 <meta property="og:image" content="https://goguma613.github.io/fourball/preview.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -57,11 +57,13 @@ svg{display:block}
 .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #exBtn,#wayBtn{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 #wayBtn{box-shadow:inset 0 0 0 2px var(--yellow);padding:0 9px}#wayBtn:disabled{opacity:.7;box-shadow:none}
-@media(max-width:350px){#wayBtn:not([hidden])~#cmpBtn{display:none}}
-.short #wayBtn:not([hidden])~#cmpBtn{display:none}.short #wayBtn{font-size:14px;padding:0 6px;text-align:center}
+#toGame,#cmpBtn{flex:none}header.cut #cmpBtn{display:none} /* 자리가 모자라면 비교를 숨긴다 */
+.short #wayBtn{font-size:14px;padding:0 6px;text-align:center}
 
 #table{display:block;border-radius:10px;touch-action:none;cursor:crosshair}
 #hint{position:absolute;inset:auto 0 1% 0;margin:auto;width:max-content;max-width:86%;padding:7px 12px;border-radius:9px;background:rgba(20,8,4,.86);font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
+#hint small{font-size:13px;color:var(--soft)}
+.short #hint{bottom:auto;top:calc(100% + 8px)} /* 눕힌 휴대폰에서는 공을 가리지 않게 당구대 아래로 */
 
 .pad{position:relative;background:var(--groove);border-radius:12px;touch-action:none;cursor:grab;overflow:hidden}
 .pad small{position:absolute;left:0;right:0;bottom:3px;text-align:center;font-size:13px;line-height:1.3;pointer-events:none}
@@ -82,11 +84,13 @@ svg{display:block}
 #chips i.c{border-radius:5px;background:#0d4c86;color:#fff}
 #chips i.r{background:var(--red);color:#fff}#chips i.y{background:var(--yellow)}
 #verdict{flex:none;font:400 20px/1 var(--sign)}
+#when{flex:none;font-size:14px;color:var(--soft)}
 #verdict.win{background:var(--yellow);color:var(--dark);padding:6px 10px;border-radius:7px}
 #verdict.foul{background:var(--red);color:#fff;padding:6px 10px;border-radius:7px}
 #whyMark{flex:none;font-size:14px;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
 #brief{font-size:15px;line-height:22px;color:var(--soft);display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
 
+#toast{position:fixed;z-index:5;top:calc(max(8px,env(safe-area-inset-top)) + 54px);left:0;right:0;margin:auto;width:max-content;max-width:88%;padding:9px 16px;border-radius:10px;background:var(--ivory);color:var(--dark);font-weight:600;text-align:center;pointer-events:none}
 #low{position:relative}
 #aim,#replay{position:absolute;inset:0;display:flex;gap:6px}
 #replay{flex-wrap:wrap;align-content:space-between}
@@ -123,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 #say{white-space:pre-line;position:absolute;top:calc(var(--t) + 60px);left:0;right:0;margin:auto;width:max-content;max-width:88%;padding:9px 16px;border-radius:10px;background:rgba(35,13,8,.9);font:400 21px/1.25 var(--sign);text-align:center;pointer-events:none}
 #say.good{background:var(--yellow);color:var(--dark)}#say.bad{background:var(--red);color:#fff}
 #gLeft,#gRight{position:absolute;bottom:var(--b);display:grid;gap:8px;transition:opacity .25s}
-#gLeft{left:var(--l);width:112px}#gRight{right:var(--r);width:84px}
+#gLeft{left:var(--l);width:112px}#gTop{padding:0 6px}#gRight{right:var(--r);width:84px}
 #gTip{aspect-ratio:1;background:rgba(35,13,8,.8)}#gTip svg{width:100%;height:100%}
 #gPull{height:min(228px,46vh);background:rgba(35,13,8,.8);cursor:ns-resize}
 #gPower{position:absolute;inset:0 0 auto 0;background:linear-gradient(rgba(248,198,42,.15),rgba(226,56,47,.75));pointer-events:none}
@@ -138,6 +142,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border:0;border-radiu
 #gAgain{position:absolute;left:0;right:0;bottom:calc(var(--b) + 12px);margin:auto;width:min(300px,80%)}
 #gFast{position:absolute;left:0;right:0;bottom:calc(var(--b) + 16px);margin:auto;width:168px;height:52px;font-weight:600}
 #game #gFast[aria-pressed=true]{background:var(--ivory)}
+/* 큰 화면(game.js의 wide와 같은 조건): 조절판을 키우고 가운데 큐 가까이 모은다. 위에서 볼 때는 당구대를 가리지 않게 양옆으로 */
+@media(min-width:1000px) and (min-height:600px){
+  #gLeft{width:170px;left:calc(50% - 360px)}#gRight{width:110px;right:calc(50% - 360px)}#gPull{height:300px}#gMid{left:calc(50% - 100px);right:calc(50% - 100px)}
+  #gTop{position:fixed;left:var(--l);bottom:var(--b);width:170px}.above #gLeft{left:var(--l);bottom:calc(var(--b) + 52px)}.above #gRight{right:var(--r)}
+}
 @media(orientation:landscape){#gFast{left:var(--l);right:auto;bottom:auto;top:calc(var(--t) + 58px);width:auto;height:44px}} /* 눕히면 당구대를 가리지 않는 왼쪽 위 */
 .big.warn{background:var(--red)!important;color:#fff;font-size:22px}
 .opt{display:grid;gap:6px}.opt>div{display:flex;gap:6px}.opt button{flex:1;padding:0 4px}
@@ -165,6 +174,7 @@ h3{font-size:15px;font-weight:600;color:var(--soft);margin:18px 0 7px}
 #saveNote{margin-bottom:14px}
 #wayBtn.ans{flex:none}#exBtn.tight{padding:0 8px}
 dl{margin:16px 0 0;display:grid;gap:10px;font-size:15px}
+@media(hover:none){.pc{display:none}} /* 자판 안내는 PC에서만 */
 dt{font-weight:600}dd{margin:0;color:var(--soft)}
 /* 눕힌 휴대폰: 판을 넓고 높게, 시합 설정은 두 줄로 */
 @media(max-height:500px) and (min-width:560px){
@@ -187,7 +197,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
 
   <div id="stage">
     <canvas id="table" tabindex="0" role="application" aria-label="당구대. 좌우 화살표로 겨누는 방향을 조금씩 바꿉니다."></canvas>
-    <p id="hint" hidden>빈 곳을 끌어 겨누고<br>공을 끌어 옮기세요</p>
+    <p id="hint" hidden>내 흰 공으로 빨간 공 A와 B를<br>모두 맞히면 득점입니다<br><small>맞힐 공을 누르면 겨눕니다</small></p>
   </div>
 
   <div id="side">
@@ -197,7 +207,7 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   </div>
 
   <button id="res" aria-haspopup="dialog">
-    <span id="line"><span id="chips"></span><span id="verdict"></span><span id="whyMark">왜?</span></span>
+    <span id="line"><span id="chips"></span><span id="when"></span><span id="verdict"></span><span id="whyMark">왜?</span></span>
     <span id="brief"></span>
   </button>
 
@@ -210,10 +220,12 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
     </div>
     <div id="replay" hidden>
       <input id="time" type="range" min="0" max="1000" value="0" aria-label="샷 시간 이동">
-      <button id="back">다시 겨누기</button><button id="keep">이어서 치기</button><button id="rate">보통 속도</button>
+      <button id="back">다시 겨누기</button><button id="keep">여기서 이어 치기</button><button id="rate">보통 속도</button>
     </div>
   </div>
 </main>
+
+<p id="toast" role="status" hidden></p>
 
 <section id="game" aria-label="4구 시합" hidden>
   <canvas id="view" tabindex="0" role="application" aria-label="시합 당구대. 좌우 화살표로 겨눕니다."></canvas>
@@ -236,35 +248,36 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   <div class="list"><button id="gResume">하던 시합 이어 하기</button></div>
   <div id="opts">
   <div class="opt"><span>상대</span><div id="o-foe"></div></div>
-  <div class="opt"><span>먼저 채울 점수</span><div id="o-target"></div></div>
+  <div class="opt"><span>목표 점수</span><div id="o-target"></div></div>
   <div class="opt"><span>마무리</span><div id="o-finish"></div></div>
   <button id="gStart" class="big">새 시합 시작</button>
-  <div class="opt"><span>첫 공까지 겨냥선</span><div id="o-aid"></div></div>
+  <div class="opt"><span>겨냥선</span><div id="o-aid"></div></div>
   <div class="opt"><span>소리</span><div><button id="gSound"></button></div></div>
   </div>
   <dl>
-    <div><dt>치는 법</dt><dd>화면을 좌우로 끌어 겨누고 위아래로 끌어 눈높이를 바꿉니다. 오른쪽 큐를 아래로 당겼다 놓으면 당긴 만큼 세게 칩니다. 다시 위로 올려놓으면 취소됩니다. 공이 구르는 동안 당구대나 빨리 보기를 누르면 4배로 넘어갑니다.</dd></div>
-    <div><dt>규칙</dt><dd>빨간 공 두 개를 모두 맞히면 1점이고 이어서 칩니다. 상대 공을 맞히면 1점 깎이고, 못 맞히면 차례가 넘어갑니다. 3쿠션까지를 고르면 점수를 채운 뒤 3쿠션을 쳐야 이깁니다.</dd></div>
+    <div><dt>치는 법</dt><dd>화면을 좌우로 끌어 겨누고 위아래로 끌어 눈높이를 바꿉니다. 공을 누르면 그 공을 바로 겨눕니다. 오른쪽 큐를 아래로 당겼다 놓으면 당긴 만큼 세게 치고, 위로 되돌려 놓으면 취소됩니다. 빨리 보기를 누르면 공이 4배 빨리 구르고, 다시 누르면 원래 속도로 돌아옵니다.</dd></div>
+<div class="pc"><dt>자판과 마우스</dt><dd>스페이스를 누르고 있으면 큐가 당겨지고, 떼면 칩니다. 그만두려면 Esc를 누르세요. 화살표나 휠로 조금씩 겨누고, 화면 가운데의 큐를 마우스로 당겨서 칠 수도 있습니다.</dd></div>
+    <div><dt>규칙</dt><dd>빨간 공 두 개를 모두 맞히면 1점이고 이어서 칩니다. 하나라도 못 맞히면 차례가 넘어가고, 상대 공을 건드리면 1점을 잃습니다. 3쿠션으로 끝내기를 고르면, 점수를 채운 뒤 마지막 한 번은 두 번째 빨간 공을 맞히기 전에 쿠션을 세 번 이상 맞혀야 이깁니다.</dd></div>
   </dl>
 </dialog>
 <dialog id="shotSheet" aria-labelledby="shotT">
   <div class="top"><h2 id="shotT">지난 샷 복기</h2><button data-close>닫기</button></div>
-  <p style="margin-bottom:12px">고르면 연습 화면에서 공이 지나간 길이 열립니다. 친 사람의 공이 흰 공으로 바뀌어 보입니다.</p>
+  <p style="margin-bottom:12px">샷을 고르면 연습 화면에서 공이 지나간 길을 보여 줍니다. 누가 쳤든 친 공은 흰 공으로 나옵니다.</p>
   <div class="list" id="shotList"></div>
 </dialog>
 <dialog id="overSheet" aria-labelledby="overT">
   <div class="top"><h2 id="overT"></h2><button data-close>닫기</button></div>
-  <table><thead><tr><th></th><th>점수</th><th>친 차례</th><th>최고 연속</th></tr></thead><tbody id="overStat"></tbody></table>
+  <table><thead><tr><th></th><th>점수</th><th>차례</th><th>최고 연속</th></tr></thead><tbody id="overStat"></tbody></table>
   <button id="again" class="big">한 판 더</button><div class="list" style="margin-top:8px"><button id="overLog" aria-haspopup="dialog">내 기록 보기<small></small></button><button id="change">상대와 점수 바꾸기</button></div>
 </dialog>
 <dialog id="logSheet" aria-labelledby="logT">
   <div class="top"><h2 id="logT">내 기록</h2><button data-close>닫기</button></div>
-  <p id="logNone">아직 기록이 없습니다. 컴퓨터와 한 판을 끝까지 치면 여기에 쌓입니다.</p>
+  <p id="logNone">아직 기록이 없습니다. 컴퓨터와 한 판을 끝까지 치면 여기에 나옵니다.</p>
   <div id="logBody">
     <div class="figs"><div><b id="logRate"></b><span>득점률</span></div><div><b id="logBest"></b><span>최고 연속 득점</span></div><div><b id="logWins"></b><span>이긴 시합</span></div></div>
     <p id="logShots"></p>
-    <table><thead><tr><th>최근 시합부터</th><th>득점률</th><th>최고 연속</th></tr></thead><tbody id="logRows"></tbody></table>
-    <p class="note">컴퓨터와 끝까지 친 시합만 셉니다. 기록은 이 브라우저에만 저장됩니다.</p>
+    <table><thead><tr><th>시합</th><th>득점률</th><th>최고 연속</th></tr></thead><tbody id="logRows"></tbody></table>
+    <p class="note">컴퓨터와 끝까지 친 시합만 기록합니다. 기록은 이 브라우저에만 저장됩니다.</p>
   </div>
 </dialog>
 
@@ -279,22 +292,24 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   <p class="note" id="saveNote" role="status"></p>
   <button id="saveGo" class="big">저장</button>
 </dialog>
-<dialog id="cmpSheet" aria-labelledby="cmpT"><div class="top"><h2 id="cmpT">다섯 가지를 겹쳐 비교</h2><button data-close>닫기</button></div><div class="list" id="compare"></div></dialog>
+<dialog id="cmpSheet" aria-labelledby="cmpT"><div class="top"><h2 id="cmpT">다섯 가지 길을 겹쳐 비교</h2><button data-close>닫기</button></div><div class="list" id="compare"></div></dialog>
 <dialog id="whySheet" aria-labelledby="whyT">
-  <div class="top"><h2 id="whyT">왜 이렇게 갈까</h2><button data-close>닫기</button></div>
+  <div class="top"><h2 id="whyT">왜 이렇게 갈까요?</h2><button data-close>닫기</button></div>
   <div class="figs"><div><b id="figCue"></b><span>내 공이 꺾인 각</span></div><div><b id="figObj"></b><span id="figObjLabel"></span></div></div>
   <p id="why"></p>
 </dialog>
 <dialog id="moreSheet" aria-labelledby="moreT">
   <div class="top"><h2 id="moreT">4구 길 실험대</h2><button data-close>닫기</button></div>
-  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 맞혀 본 뒤 칩니다</small></button></div>
+  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 생각해 보고 칩니다</small></button></div>
   <dl>
-    <div><dt>당구대</dt><dd>빈 곳을 끌면 겨누는 방향이 조금씩 돌고, 콕 누르면 그쪽을 바로 겨눕니다. 공을 끌면 옮겨지고, 공을 누르면 그 공을 겨눕니다.</dd></div>
-    <div><dt>두께와 당점</dt><dd>끌면 천천히 움직여 세밀하게 맞출 수 있고, 누르면 그 자리로 바로 갑니다. 당점의 점선 밖은 큐가 미끄러지는 곳입니다.</dd></div>
-    <div><dt>저장한 배치</dt><dd>공이 놓인 자리만 저장합니다. 다시 열면 겨냥이 처음 상태라 새로 풀어 볼 수 있고, 답 보기를 누르면 득점하는 길이 최대 3개 나옵니다. 이 브라우저에만 남습니다.</dd></div>
-    <div><dt>놓친 길</dt><dd>시합에서 득점하지 못한 샷을 복기하면 위쪽에 버튼이 나옵니다. 그 배치에서 득점하는 길을 쉬운 것부터 최대 3개 보여 주고, 내가 친 길은 점선으로 남깁니다. 공을 옮기면 사라집니다.</dd></div>
-    <div><dt>득점과 파울</dt><dd>빨간 공 A와 B를 모두 맞히면 득점, 노란 상대 공을 건드리면 파울입니다.</dd></div>
-    <div><dt>계산 기준</dt><dd>중대(2540×1270mm)와 65.5mm 공으로 천의 미끄러짐과 구름, 공과 쿠션의 마찰을 계산합니다. 큐는 수평으로 친다고 보며, 찍어치기와 옆을 칠 때 공이 살짝 밀리는 현상은 넣지 않았습니다. 실제 당구대와는 조금 다를 수 있습니다.</dd></div>
+    <div><dt>당구대</dt><dd>공이나 빈 곳을 누르면 그쪽을 바로 겨눕니다. 빈 곳을 끌면 겨누는 방향이 조금씩 돌아가고, 공을 끌면 옮겨집니다.</dd></div>
+<div class="pc"><dt>자판과 마우스</dt><dd>스페이스로 치고 Ctrl+Z로 되돌립니다. 좌우 화살표나 휠로 조금씩 겨누고, 위아래 화살표로 세기를 바꿉니다.</dd></div>
+    <div><dt>두께와 당점</dt><dd>두께는 내 공과 맞힐 공이 겹치는 정도로, 1/2이면 절반이 겹칩니다. 당점은 큐로 내 공을 치는 자리입니다. 옆의 숫자는 한가운데에서 떨어진 정도이고 100이 끝입니다. 점선 밖은 큐가 미끄러지기 쉬워 고를 수 없습니다. 둘 다 끌면 조금씩 움직이고, 누르면 그 자리로 바로 갑니다.</dd></div>
+<div><dt>친 다음에는</dt><dd>다시 보기는 방금 친 샷을 한 번 더 보여 줍니다. 다시 겨누기는 공을 치기 전 자리로 되돌리고, 여기서 이어 치기는 공이 멈춘 자리에서 다음 샷을 겨눕니다.</dd></div>
+    <div><dt>저장한 배치</dt><dd>공이 놓인 자리만 저장하므로, 다시 열면 겨냥부터 새로 풀어 볼 수 있습니다. 답 보기를 누르면 득점하는 길을 최대 3개 보여 줍니다. 배치는 이 브라우저에만 저장됩니다.</dd></div>
+    <div><dt>놓친 길</dt><dd>시합에서 득점하지 못한 샷을 복기하면 위쪽에 놓친 길 버튼이 나옵니다. 누르면 득점할 수 있었던 길을 쉬운 것부터 최대 3개 보여 주고, 실제로 친 길은 점선으로 남깁니다. 공을 옮기면 버튼이 사라집니다.</dd></div>
+    <div><dt>득점과 파울</dt><dd>빨간 공 A와 B를 모두 맞히면 득점이고, 상대의 노란 공을 건드리면 파울입니다.</dd></div>
+    <div><dt>계산 기준</dt><dd>중대(2540×1270mm)와 65.5mm 공으로 천의 미끄러짐과 구름, 공과 쿠션의 마찰을 계산합니다. 큐는 늘 수평이라고 봅니다. 찍어치기와, 공의 옆을 칠 때 길이 살짝 틀어지는 현상은 넣지 않았습니다. 실제 당구대와는 조금 다를 수 있습니다.</dd></div>
   </dl>
 </dialog>
 
@@ -313,12 +328,12 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 /* ---------- 예제 배치. 공 순서: 내 공, 빨간 공 A, 빨간 공 B, 상대 공 ---------- */
 const opp = [2.2, 1.08];
 const PRESETS = [
-  { name: '두께 바꿔 보기', about: '어디를 맞히느냐에 따라 갈라지는 다섯 길', balls: [[0.55, 0.55], [1.15, 0.62], [0.3, 1.0], opp], k: 0.5, speed: 2.4, side: 0, up: 0.3, compare: 'thick' },
+  { name: '두께 바꿔 보기', about: '맞히는 두께에 따라 달라지는 다섯 가지 길', balls: [[0.55, 0.55], [1.15, 0.62], [0.3, 1.0], opp], k: 0.5, speed: 2.4, side: 0, up: 0.3, compare: 'thick' },
   { name: '절반 두께로 두 개', about: '가장 기본이 되는 각', balls: [[0.55, 0.55], [1.15, 0.62], [1.608, 0.217], opp], k: 0.5, speed: 2.4, side: 0, up: 0.4 },
   { name: '직각으로 갈라 두 개', about: '회전 없이 맞혀 직각으로', balls: [[0.7, 0.62], [1.15, 0.68], [1.396, 0.252], opp], k: 0.5, speed: 2.4, side: 0, up: -0.13 },
   { name: '밀어서 두 개', about: '위를 쳐서 앞으로 따라가기', balls: [[0.7, 0.6], [1.15, 0.6], [1.657, 0.328], opp], k: 0.15, speed: 2.6, side: 0, up: 0.4 },
   { name: '끌어서 두 개', about: '아래를 쳐서 뒤로 돌아오기', balls: [[0.95, 0.6], [1.35, 0.6], [0.904, 0.376], opp], k: 0.15, speed: 2.6, side: 0, up: -0.45 },
-  { name: '멈춤샷', about: '정면을 맞히고 그 자리에 서기', balls: [[0.7, 0.635], [1.15, 0.635], [0.3, 1.0], opp], k: 0, speed: 2.4, side: 0, up: -0.13 },
+  { name: '멈춤샷', about: '정면으로 맞히고 그 자리에 멈추기', balls: [[0.7, 0.635], [1.15, 0.635], [0.3, 1.0], opp], k: 0, speed: 2.4, side: 0, up: -0.13 },
   { name: '옆회전과 쿠션', about: '좌우 당점에 따라 달라지는 쿠션 각', balls: [[0.7, 0.4], [0.3, 1.05], [0.25, 0.75], [0.3, 0.45]], phi: Math.PI / 4, speed: 2.8, side: 0, up: 0.2, compare: 'side' },
   { name: '1쿠션 돌리기', about: '첫 공을 맞히고 쿠션 한 번', balls: [[0.6, 0.3], [1.3, 0.85], [2.1, 0.35], [0.4, 1.0]], k: -0.6, speed: 2.2, side: 0.4, up: 0.3 },
   { name: '3쿠션 돌리기', about: '첫 공을 맞히고 쿠션 세 번', balls: [[0.6, 0.32], [1.35, 0.8], [2.0, 0.3], [0.35, 0.9]], k: -0.6, speed: 3.8, side: 0.4, up: 0 },
@@ -344,7 +359,8 @@ const currentK = () => offsetFor(S.balls[0], S.balls[S.target], S.phi);
 const aimed = k => k != null && Math.abs(k) <= MISS;
 const setK = k => { S.phi = aimFor(S.balls[0], S.balls[S.target], clamp(k, -MISS, MISS)); };
 
-function remember() { const s = JSON.stringify(S); if (undoStack.at(-1) !== s) undoStack.push(s); if (undoStack.length > 100) undoStack.shift(); }
+const hintOff = () => { try { localStorage.setItem('fourball-hint', '1'); } catch {} $('hint').hidden = true; }; // 한 번 만져 봤으면 첫 안내는 할 일을 다 했다
+function remember() { if (!$('hint').hidden) hintOff(); const s = JSON.stringify(S); if (undoStack.at(-1) !== s) undoStack.push(s); if (undoStack.length > 100) undoStack.shift(); }
 // 끄는 동안에는 화면을 그릴 때 한 번만 계산한다
 function change(fn, keepPreset) {
   fn(); if (!keepPreset) S.preset = -1;
@@ -396,28 +412,28 @@ function readout() {
     const e = first.e, o = first.ball, name = NAME[o], t = 1 - Math.abs(e.offset);
     cueA = angleBetween(e.in[0], e.out[0]); objA = angleBetween(e.in[0], e.out[o]); label = `${particle(name, '이', '가')} 나간 각`;
     const spin = e.roll > 0.7 ? 'roll' : e.roll > 0.15 ? 'some' : e.roll >= -0.15 ? 'stun' : 'back';
-    const how = { roll: '앞으로 구르면서', some: '앞회전이 조금 붙은 채 미끄러지면서', stun: '회전 없이 미끄러지면서', back: '뒤로 돌면서' }[spin];
+    const how = { roll: '앞으로 구르면서', some: '앞회전이 조금 걸린 채 미끄러지면서', stun: '회전 없이 미끄러지면서', back: '뒤로 돌면서' }[spin];
     why = `내 공이 ${how} ${particle(name, '을', '를')} ${t > 0.96 ? '정면으로' : `두께 ${Math.round(t * 100)}%로`} 맞힙니다. `;
-    if (t > 0.96) why += { roll: '속도는 거의 다 넘겨주지만, 남아 있는 앞회전이 내 공을 다시 끌고 나가 따라갑니다.', some: '속도를 넘겨주고 선 듯하다가, 남은 앞회전만큼 조금 따라갑니다.', stun: '속도를 거의 다 넘겨주고, 남은 회전도 없어서 그 자리에 섭니다.', back: '속도는 넘겨주고 뒤회전만 남아서 내 공이 되돌아옵니다.' }[spin];
+    if (t > 0.96) why += { roll: '속도는 거의 다 넘겨주지만, 앞회전이 남아 있어 내 공도 뒤따라 굴러갑니다.', some: '속도를 넘겨주고 잠깐 멈칫했다가, 남은 앞회전만큼 조금 더 굴러갑니다.', stun: '속도를 거의 다 넘겨주고 남은 회전도 없어 그 자리에 섭니다.', back: '속도는 넘겨주고 뒤회전만 남아 내 공이 뒤로 돌아옵니다.' }[spin];
     else {
-      why += { roll: '직각 쪽으로 튀어 나가다가 앞회전 때문에 앞으로 휘어, 직각보다 좁게 벌어집니다.', some: '직각에 가깝게 갈라진 뒤 앞으로 조금 휩니다.', stun: '이때는 두 공이 거의 직각으로 갈라집니다.', back: '직각으로 갈라진 뒤 뒤회전 때문에 뒤쪽으로 더 휩니다.' }[spin];
-      if (t < 0.3) why += ` 얇게 맞아서 내 공은 속도를 많이 유지하고, ${particle(name, '은', '는')} 느리게 옆으로 빠집니다.`;
-      else if (t > 0.7) why += ` 두껍게 맞아서 속도 대부분이 ${particle(name, '으로', '로')} 넘어갑니다.`;
+      why += { roll: '두 공은 직각으로 갈라지려 하지만, 앞회전이 내 공을 앞으로 휘게 해 직각보다 좁게 벌어집니다.', some: '직각에 가깝게 갈라진 뒤 앞으로 조금 휩니다.', stun: '그래서 두 공이 거의 직각으로 갈라집니다.', back: '직각으로 갈라진 뒤 뒤회전 때문에 뒤쪽으로 더 휩니다.' }[spin];
+      if (t < 0.3) why += ` 얇게 맞혀서 내 공은 속도를 거의 잃지 않고, ${particle(name, '은', '는')} 옆으로 천천히 밀려납니다.`;
+      else if (t > 0.7) why += ` 두껍게 맞혀서 내 공의 속도가 대부분 ${name}에 넘어갑니다.`;
     }
-  } else why = '이 길로는 어떤 공에도 닿지 않습니다.';
+  } else why = '이대로 치면 아무 공에도 닿지 않습니다.';
   const c1 = story.seq.find(s => s.kind === 'cushion');
   if (c1) {
     const a = railAngle(c1.e, c1.e.in[0]), b = railAngle(c1.e, c1.e.out[0]), r = c1.e.run;
     if (b !== '?' && a < 85) {
-      const s = `첫 쿠션에는 ${a}°로 들어가 ${b}°로 나옵니다` + (r > 0.15 ? '. 진행 방향으로 도는 순회전이라 길게 뻗습니다.' : r < -0.15 ? '. 반대로 도는 역회전이라 짧게 섭니다.' : '.');
+      const s = `첫 쿠션에 ${a}°로 들어가 ${b}°로 나옵니다` + (r > 0.15 ? '. 가는 방향으로 도는 회전(순회전)이라 쿠션을 맞고 더 길게 뻗습니다.' : r < -0.15 ? '. 가는 방향과 반대로 도는 회전(역회전)이라 쿠션을 맞고 더 짧게 꺾입니다.' : '.');
       why = first && c1.e.t < first.e.t ? `${s} ${why}` : `${why} ${s}`;
     }
   }
   const missed = [1, 2].filter(i => !story.seq.some(q => q.ball === i));
-  const [cls, verdict, end] = story.foul ? ['foul', '파울', ' 내 공이 상대 공을 건드려서 파울입니다.'] : story.scored ? ['win', '득점', ' 빨간 공 두 개를 모두 맞혀서 득점입니다.']
-    : ['', missed.length === 1 ? `${'AB'[missed[0] - 1]} 못 맞힘` : '못 맞힘', missed.length === 1 ? ` ${NAME[missed[0]]}에는 닿지 않아서 득점은 아닙니다.` : ''];
-  const text = hidden ? '길을 숨겼습니다. 어디로 갈지 예상한 다음 치기를 누르고, 끝나면 이유를 확인하세요.' : (why + end).trim().replace(/ +/g, ' ');
-  $('figCue').textContent = hidden ? '?' : first && cueA == null ? '섬' : fmt(cueA);
+  const [cls, verdict, end] = story.foul ? ['foul', '파울', '내 공이 상대 공을 건드려 파울입니다.'] : story.scored ? ['win', '득점', '빨간 공 두 개를 모두 맞혀 득점입니다.']
+    : ['', missed.length === 1 ? `${'AB'[missed[0] - 1]} 못 맞힘` : '못 맞힘', missed.length === 1 ? `${NAME[missed[0]]}에 닿지 않아 득점이 아닙니다.` : ''];
+  const text = hidden ? '길을 숨겼습니다. 어디로 갈지 예상해 보고 치세요. 공이 멈추면 이유가 나옵니다.' : (end + ' ' + why).trim().replace(/ +/g, ' ');
+  $('figCue').textContent = hidden ? '?' : first && cueA == null ? '멈춤' : fmt(cueA);
   $('figObj').textContent = hidden ? '?' : fmt(objA); $('figObjLabel').textContent = label;
   $('why').textContent = $('brief').textContent = text;
   const seq = hidden ? [] : story.seq.slice(0, 9);
@@ -566,7 +582,8 @@ function search(saved, need3) {
 }
 function wayLabel() {
   const b = $('wayBtn'), on = !!reviewing(), saved = on && review.saved, short = document.body.classList.contains('short');
-  $('exBtn').hidden = on && !saved; $('exBtn').classList.toggle('tight', !!saved && innerWidth < 460); b.hidden = !on; b.classList.toggle('ans', !!saved); if (!on) return;
+  $('exBtn').hidden = on && !saved; $('exBtn').classList.toggle('tight', !!saved && innerWidth < 460); b.hidden = !on; b.classList.toggle('ans', !!saved);
+  { const h = $('toGame').parentElement; h.classList.toggle('cut', !!on && (short || h.clientWidth < (document.body.classList.contains('land') ? 360 : 340))); } if (!on) return;
   const w = review.ways, n = w?.length, i = w ? w.findIndex(same) : -1, word = saved ? '답' : short ? '길' : '놓친 길';
   b.disabled = !n; b.textContent = !w ? saved ? '답 찾는 중' : '길 찾는 중' : !n ? word + ' 없음' : i >= 0 ? `${word} ${i + 1}/${n}` : saved ? '답 보기' : `${word} ${n}개 보기`;
   const full = saved ? '득점 길' : '놓친 길';
@@ -612,13 +629,14 @@ function openSave() {
   $('saveNote').textContent = full ? `${FourBall.MAXLAYOUTS}개까지 저장할 수 있습니다. 배치 고르기에서 안 쓰는 배치를 지워 주세요.` : i < 0 ? '공이 놓인 자리를 저장합니다. 겨냥과 세기는 저장하지 않습니다.' : '';
   $('saveGo').disabled = full; $('saveSheet').showModal(); $('saveName').focus(); $('saveName').select();
 }
+let toastTimer; const toast = text => { $('toast').textContent = text; $('toast').hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2200); };
 function saveNow() {
   if ($('saveGo').disabled) return;
   const name = FourBall.cleanName($('saveName').value); if (!name) { $('saveNote').textContent = '이름을 적어 주세요.'; return $('saveName').focus(); }
   const a = [...readLayouts()], i = savedAt(), here = reviewing();
   if (i >= 0) a[i] = { ...a[i], name }; else a.push({ name, balls: S.balls.map(b => [...b]), need3: !!here && review.need3, at: Date.now() });
-  if (!writeLayouts(a)) { $('saveNote').textContent = '이 브라우저에 저장할 자리가 없거나 저장이 막혀 있어 저장하지 못했습니다.'; return; }
-  $('saveSheet').close(); if (!here) search(true, a[savedAt()].need3); queue();
+  if (!writeLayouts(a)) { $('saveNote').textContent = '저장하지 못했습니다. 브라우저의 저장 공간이 가득 찼거나 저장이 막혀 있습니다.'; return; }
+  $('saveSheet').close(); toast(i >= 0 ? '이름을 바꿨습니다' : `'${name}' 배치를 저장했습니다`); if (!here) search(true, a[savedAt()].need3); queue();
 }
 $('saveGo').onclick = saveNow;
 $('saveName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveNow(); } };
@@ -633,15 +651,16 @@ function layout() {
   const cs = getComputedStyle(app), w = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), h = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   const long = P.L + 2 * M, short = P.W + 2 * M;
   rot = !land;
-  scale = land ? Math.min((w - 8 - clamp(innerWidth * .3, 250, 350)) / long, (h - 52) / short)
+  scale = land ? Math.min((w - 8 - clamp(innerWidth * .3, 250, 390)) / long, (h - 52) / short)
                : Math.min((w - 8 - 88) / short, (h - 44 - 92 - 44 - 24) / long);
   cw = Math.floor(scale * (land ? long : short)); ch = Math.floor(scale * (land ? short : long)); dpr = Math.min(3, devicePixelRatio || 1);
   app.style.setProperty('--w', cw + 'px');
   cv.style.width = cw + 'px'; cv.style.height = ch + 'px'; cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
   draw();
   // 남는 자리만큼만 이유를 미리 보여 준다
-  const lines = Math.floor(((land ? h - ch - 8 : $('res').clientHeight) - 32 - 16) / 22);
-  $('brief').hidden = lines < 1; $('brief').style.webkitLineClamp = clamp(lines, 1, 6);
+  const lines = Math.floor(((land ? h - Math.max(ch, 44 + 92 + 150 + 16) - 8 : $('res').clientHeight) - 32 - 16) / 22), show = clamp(lines, 1, land ? 3 : 6);
+  $('brief').hidden = lines < 1; $('brief').style.webkitLineClamp = show;
+  $('brief').style.minHeight = land ? show * 22 + 'px' : ''; // 글이 짧아져도 당구대가 움직이지 않게 자리를 잡아 둔다
 }
 
 /* ---------- 조절판 ---------- */
@@ -663,7 +682,7 @@ function controls() {
   $('tip').firstElementChild.innerHTML = `<circle r="50" fill="#f6f0e1"/><path d="M-50 0H50M0-50V50" stroke="#a7977a" stroke-opacity=".5"/><circle r="25" fill="none" stroke="#8f7f62" stroke-dasharray="3 3"/>
     <circle cx="${S.side * 50}" cy="${-S.up * 50}" r="8" fill="#1467b0" stroke="#fff" stroke-width="2"/>`;
   const v = [Math.abs(S.up) > .01 && `${S.up > 0 ? '위' : '아래'} ${Math.round(Math.abs(S.up) * 200)}`, Math.abs(S.side) > .01 && `${S.side > 0 ? '오른쪽' : '왼쪽'} ${Math.round(Math.abs(S.side) * 200)}`].filter(Boolean);
-  $('tipVal').textContent = v.length === 2 && $('tip').clientWidth < 130 ? v.join(' ').replace('오른쪽', '오른').replace('왼쪽', '왼') : v.join(', ') || '한가운데';
+  $('tipVal').textContent = v.length === 2 && $('tip').clientWidth < 130 ? v.join(' ').replace('오른쪽', '오른').replace('왼쪽', '왼') : (v.length === 1 || $('tip').clientWidth >= 170 ? '당점 ' : '') + (v.join(', ') || '한가운데');
   $('tip').setAttribute('aria-valuetext', v.join(', ') || '한가운데'); $('tip').setAttribute('aria-valuenow', Math.round(S.up * 100));
 
   $('fill').style.height = `${(S.speed - SPEED[0]) / (SPEED[1] - SPEED[0]) * 88 + 6}%`;
@@ -671,13 +690,14 @@ function controls() {
   $('speed').setAttribute('aria-valuenow', S.speed.toFixed(1));
 
   $('exBtn').textContent = document.body.classList.contains('short') ? '배치' : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치';
-  { const i = savedAt(), tiny = document.body.classList.contains('short') || reviewing() && review.saved && innerWidth < 380; if (i >= 0) $('exBtn').textContent = tiny ? '배치' : layouts[i].name; $('exBtn').setAttribute('aria-label', `배치 고르기. 지금: ${i >= 0 ? layouts[i].name : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치'}`); }
+  { const i = savedAt(), tiny = document.body.classList.contains('short') || reviewing() && review.saved && $('toGame').parentElement.clientWidth < (document.body.classList.contains('land') ? 320 : 355); if (i >= 0) $('exBtn').textContent = tiny ? '배치' : layouts[i].name; $('exBtn').setAttribute('aria-label', `배치 고르기. 지금: ${i >= 0 ? layouts[i].name : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치'}`); }
   wayLabel();
-  $('cmpBtn').textContent = S.compare === 'none' || innerWidth < 460 || document.body.classList.contains('short') ? '비교' : `비교: ${S.compare === 'up' ? '위아래' : S.compare === 'side' ? '좌우' : COMPARE[S.compare].name}`; $('cmpBtn').classList.toggle('on', S.compare !== 'none');
+  $('cmpBtn').textContent = S.compare === 'none' || $('toGame').parentElement.clientWidth < 440 ? '비교' : `비교: ${S.compare === 'up' ? '위아래' : S.compare === 'side' ? '좌우' : COMPARE[S.compare].name}`; $('cmpBtn').classList.toggle('on', S.compare !== 'none');
   press('presets', savedAt() < 0 ? S.preset : -1); press('compare', Object.keys(COMPARE).indexOf(S.compare)); $('hide').setAttribute('aria-pressed', hide);
   $('aim').hidden = play.shown; $('replay').hidden = !play.shown;
   if (play.shown) $('time').value = play.t / sim.duration * 1000;
-  $('go').textContent = play.on ? '멈춤' : play.shown ? play.t >= sim.duration ? '다시 치기' : '이어 보기' : '치기';
+  $('when').textContent = isHidden() ? '' : play.shown && play.t >= sim.duration ? '결과' : '예상'; // 치기 전에 나오는 판정은 예상이다
+  $('go').textContent = play.on ? '멈춤' : play.shown ? play.t >= sim.duration ? '다시 보기' : '이어 보기' : '치기';
   $('undo').disabled = !undoStack.length;
 }
 const press = (id, n) => [...$(id).children].forEach((b, i) => b.setAttribute('aria-pressed', i === n));
@@ -710,7 +730,7 @@ function pickTarget() { // 지금 방향에 처음 걸리는 공을 겨눈 공�
 }
 gesture(cv, {
   start(e) {
-    try { localStorage.setItem('fourball-hint', '1'); } catch {} $('hint').hidden = true;
+    hintOff();
     const [x, y] = local(cv, e);
     if (play.shown) return { ball: -1, x, y, was: true };
     const reach = e.pointerType === 'mouse' ? 14 : 24, d = S.balls.map(b => { const q = to(...b); return Math.hypot(q[0] - x, q[1] - y); }), i = d.indexOf(Math.min(...d));
@@ -758,7 +778,22 @@ gesture($('speed'), {
   tap: e => edit(() => { const h = $('speed').clientHeight; setSpeed(SPEED[0] + ((h - local($('speed'), e)[1]) / h * 100 - 6) / 88 * (SPEED[1] - SPEED[0])); }),
 });
 const keys = (el, fn) => el.addEventListener('keydown', e => { const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key]; if (d) { e.preventDefault(); edit(() => fn(...d)); } });
-keys(cv, x => { S.phi -= x * .2 / DEG; });
+const tableKey = (x, y) => { if (x) S.phi -= x * .2 / DEG; else setSpeed(S.speed + y * .1); }; keys(cv, tableKey);
+let tabbing = false; // 탭 키로 옮겨 다니는 중이면 스페이스는 고른 버튼의 것이다
+addEventListener('keydown', e => { if (e.key === 'Tab') tabbing = true; }, true); addEventListener('pointerdown', () => { tabbing = false; }, true);
+const buttonHas = e => tabbing && !!e.target.closest?.('button');
+document.addEventListener('keydown', e => { // 자판 글자가 한글이어도 되도록 code로 본다
+  if ($('app').hidden || e.defaultPrevented || document.querySelector('dialog[open]')) return;
+  const arrow = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+  if (e.code === 'Space' && !buttonHas(e)) { e.preventDefault(); if (e.target.matches?.('button')) e.target.blur(); if (!e.repeat) $('go').click(); }
+  else if (e.code === 'KeyZ' && (e.ctrlKey || e.metaKey) && !e.shiftKey) { e.preventDefault(); $('undo').click(); }
+  else if (arrow && !e.target.closest?.('[role=slider],input')) { e.preventDefault(); edit(() => tableKey(...arrow)); }
+});
+let wheelAt = 0;
+const wheel = (el, fn) => el.addEventListener('wheel', e => { // 한 번 굴리는 동안은 되돌리기 한 번으로 묶는다
+  if (play.shown || !e.deltaY) return; e.preventDefault(); if (e.timeStamp - wheelAt > 400) remember(); wheelAt = e.timeStamp; change(() => fn(clamp(e.deltaY, -100, 100) / 100));
+}, { passive: false });
+wheel(cv, d => { S.phi -= d * .25 / DEG; }); wheel($('speed'), d => setSpeed(S.speed - (Math.abs(d) < .5 ? Math.sign(d) * .1 : d * .2)));
 keys($('thick'), (x, y) => setK((aimed(currentK()) ? currentK() : 0) + (x || y) * .02));
 keys($('tip'), (x, y) => setTip(S.side + x * .05, S.up + y * .05));
 keys($('speed'), (x, y) => setSpeed(S.speed + (x || y) * .1));
@@ -795,7 +830,7 @@ function tick(now) {
   if (play.t >= sim.duration) play.on = false; else requestAnimationFrame(tick);
   draw();
 }
-$('go').onclick = () => {
+$('go').onclick = () => { if (!$('hint').hidden) hintOff();
   ready();
   if (play.on) { play.on = false; return queue(); }
   if (!play.shown || play.t >= sim.duration) play.t = 0;
@@ -807,7 +842,7 @@ $('keep').onclick = () => edit(() => { S.balls = sim.end.map(b => [clamp(b[0], P
 $('rate').onclick = () => { rate = (rate + 1) % RATES.length; $('rate').textContent = RATES[rate][1]; };
 
 /* ---------- 시작 ---------- */
-S = fromPreset(0); pose = newPose();
+S = fromPreset(1); pose = newPose();
 try {
   const old = JSON.parse(localStorage.getItem('fourball-lab'));
   const s = FourBall.checkSetup(old?.S, Object.keys(COMPARE), PRESETS.length); if (s) { S = s; hide = old.hide === true; } // 이상한 기록은 버리고 예제로
@@ -816,7 +851,7 @@ try {
 // 시합 화면이 쓰는 창구: 친 샷을 연습 배치로 불러온다
 globalThis.Practice = {
   load: s => { hide = false; $('hint').hidden = true; edit(() => { S = { preset: -1, balls: s.balls.map(b => [...b]), target: 1, phi: s.phi, speed: s.speed, side: s.side, up: s.up, compare: 'none' }; pickTarget(); }); if (s.kind === 'score' || s.kind === 'win') review = null; else search(false, s.need3); queue(); },
-  pause: () => { play.on = false; }, show: () => layout(),
+  pause: () => { play.on = false; }, show: () => layout(), buttonHas,
 };
 if (readLayouts()[savedAt()]) search(true, layouts[savedAt()].need3); // 저장한 배치를 보던 중에 다시 열었으면 답도 다시 찾는다
 const ro = new ResizeObserver(layout); ro.observe($('app'));
