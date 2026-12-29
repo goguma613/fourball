@@ -97,6 +97,16 @@ test('추천 길: 3쿠션 마무리면 3쿠션 길만, 어떤 배치에서도 �
   assert.ok(Array.isArray(finishGen(ways([[.04, .04], [2.5, 1.23], [2.43, 1.23], [2.45, 1.16]])))); // 상대 공이 막은 구석
 });
 
+test('당점 설명: 그림 속 공이 설명한 대로 움직인다', () => {
+  require('./tips.js'); const { SPOTS, demo, tipLine } = globalThis.Tips;
+  const [mid, top, low, left, right] = SPOTS.map(s => { const d = demo(s); return { ...d, at: Billiards.frameAt(d.sim, d.end)[0], hit: d.sim.events[0] }; });
+  const go = d => d.at[0] - d.hit.at[0][0];
+  assert.ok(go(top) > .4 && go(mid) > .02 && go(mid) < .3 && go(low) < -.2, [top, mid, low].map(go).join());
+  assert.equal(left.hit.type, 'cushion'); assert.ok(left.at[1] > left.y + .2 && right.at[1] < right.y - .2); // +x로 칠 때 왼쪽은 +y
+  for (const d of [mid, top, low]) assert.ok(Billiards.frameAt(d.sim, d.end)[1][0] > d.from + 1.16); // 빨간 공은 그림에 되돌아오지 않는다
+  assert.match(tipLine(0, -.4), /뒤로/); assert.match(tipLine(.3, .3), /앞으로[^]*오른쪽/); assert.match(tipLine(0, 0), /조금만/);
+});
+
 test('시합 힌트: 남은 횟수와 받은 길은 저장되고, 치고 나면 길만 사라진다', () => {
   const hint = { phi: 1, speed: 2.4, side: .1, up: -.2 }, G = checkGame({ G: game({ hints: [1, 3], hint }) }).G;
   assert.deepEqual([G.hints, G.hint], [[1, 3], hint]);

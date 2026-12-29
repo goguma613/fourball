@@ -279,6 +279,7 @@ function newGame(cfg) {
   G = { cfg, balls: opening(0), scores: [0, 0], turn: 0, run: 0, stat: [{ inn: 0, best: 0, pts: 0 }, { inn: 0, best: 0, pts: 0 }], over: false, hints: [HINTS, HINTS], hint: null };
   shots = []; pose = newPose(); idle = pose.b; cam = null; begin(true); size();
 }
+const FIRST = '빨간 공 두 개를 모두 맞히면 1점!\n공을 눌러 겨누고, 큐를 당겼다 놓으세요';
 const taught = () => { try { return !!localStorage.getItem('fourball-game-hint'); } catch { return true; } };
 let job = 0; // 새 시합을 시작하면 지난 시합의 예약된 일을 버린다
 function begin(fresh) { // 한 차례의 시작
@@ -288,7 +289,7 @@ function begin(fresh) { // 한 차례의 시작
   phi = aimFor(b[0], b[aimAt], 0); if (G.hint) ({ phi, side, up } = G.hint); face(); if (G.hint) lift(); hud(); save(); wake(); // 새로고침해도 받은 힌트는 남는다
   const who = names()[G.turn], mine = G.cfg.foe !== 'two';
   if (G.hint) { say(MATCHED); later(4500, () => me === job && phase === 'aim' && say('')); return; }
-  if (!isAI() && !taught()) return say(`빨간 공 두 개를 모두 맞히면 1점!\n공을 눌러 겨누고, 큐를 당겼다 놓으세요`); // 첫 샷을 칠 때까지
+  if (!isAI() && !taught()) return say(FIRST); // 첫 샷을 칠 때까지
   if (!isAI()) { say(needs3() ? '3쿠션으로 마무리하세요' : G.run ? '한 번 더 치세요' : mine ? '내 차례입니다' : `${who} 차례입니다`); later(1800, () => me === job && phase === 'aim' && say('')); return; }
   say(needs3() ? '컴퓨터가 3쿠션 마무리를 노립니다' : '컴퓨터가 겨누고 있습니다');
   const from = performance.now(), it = plan(b, G.cfg.foe, needs3());
@@ -406,7 +407,12 @@ hold(cv, {
     if (to && Math.hypot(to[0] - from[0], to[1] - from[1]) > P.R * 1.5) phi = Math.atan2(to[1] - from[1], to[0] - from[0]);
   },
 });
-const setTip = (a, b) => { const l = Math.hypot(a, b), f = l > .5 ? .5 / l : 1, z = v => Math.abs(v) < .035 ? 0 : v; side = z(a * f); up = z(b * f); tipPad(); wake(); };
+const setTip = (a, b) => { const l = Math.hypot(a, b), f = l > .5 ? .5 / l : 1, z = v => Math.abs(v) < .035 ? 0 : v; side = z(a * f); up = z(b * f); tipPad(); tellTip(); wake(); };
+let told = '', hush = 0; // 당점을 옮기면 무엇이 달라지는지 한 줄로 알려 준다
+function tellTip() {
+  const s = Tips.tipLine(side, up); if (finding === job || told === s && $('say').textContent === s && !$('say').hidden) return;
+  const me = job; told = s; say(s); clearTimeout(hush); hush = setTimeout(() => me === job && phase === 'aim' && $('say').textContent === told && say(taught() ? '' : FIRST), 2500);
+}
 hold($('gTip'), {
   down(e, c) { c.a = side; c.b = up; },
   move(e, dx, dy, c) { const u = $('gTip').clientWidth / 2.3; c.a = clamp(c.a + dx * .6 / u, -.5, .5); c.b = clamp(c.b - dy * .6 / u, -.5, .5); setTip(c.a, c.b); },
