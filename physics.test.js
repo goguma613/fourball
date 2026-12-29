@@ -75,3 +75,11 @@ test('4구 판정: 빨간 공 둘 다 맞히면 득점, 상대 공을 건드리�
   assert.deepEqual(j(b(1), b(2), b(3)), [false, true]);
   assert.deepEqual(j(b(1), b(2), { type: 'ball', balls: [1, 3] }), [true, false]); // 빨간 공이 상대 공을 맞히는 건 괜찮다
 });
+
+test('가벼운 계산은 사건과 멈춘 자리가 보통 계산과 같고, 도중에 멈춘 계산도 위치를 남긴다', () => {
+  const b = [[0.55, 0.55], [1.15, 0.62], [1.608, 0.217], [2.2, 1.08]], s = { phi: Billiards.aimFor(b[0], b[1], .5), speed: 2.4, side: .1, up: .4 };
+  const a = Billiards.simulate(b, s), l = Billiards.simulate(b, s, { light: true });
+  assert.deepEqual(l.events, a.events); assert.deepEqual(l.end, a.end); assert.equal(l.duration, a.duration);
+  const cut = Billiards.simulate(b, s, { enough: ev => ev.length > 1 }); // 비교 그림이 쓰는 방식
+  assert.ok(cut.duration < a.duration); for (const f of cut.frames) assert.equal(f.b.length, 4);
+});

@@ -55,10 +55,10 @@ button:disabled{opacity:.35}
 .icon{flex:none;width:44px;padding:0;display:grid;place-items:center}
 svg{display:block}
 .icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-#exBtn,#wayBtn{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;font-weight:600}
-#wayBtn{box-shadow:inset 0 0 0 2px var(--yellow);padding:0 9px}#wayBtn:disabled{opacity:.7;box-shadow:none}
-#toGame,#cmpBtn{flex:none}header.cut #cmpBtn{display:none} /* 자리가 모자라면 비교를 숨긴다 */
-.short #wayBtn{font-size:14px;padding:0 6px;text-align:center}
+#exBtn{flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+#toGame,#wayBtn,#cmpBtn{flex:none}
+#wayBtn{font-weight:600;padding:0 11px;box-shadow:inset 0 0 0 2px var(--yellow)}#exBtn[hidden]~#wayBtn{flex:1}
+.short header button{padding:0 9px}
 
 #table{display:block;border-radius:10px;touch-action:none;cursor:crosshair}
 #hint{position:absolute;inset:auto 0 1% 0;margin:auto;width:max-content;max-width:86%;padding:7px 12px;border-radius:9px;background:rgba(20,8,4,.86);font-size:14px;line-height:1.4;text-align:center;pointer-events:none}
@@ -93,6 +93,15 @@ svg{display:block}
 #toast{position:fixed;z-index:5;top:calc(max(8px,env(safe-area-inset-top)) + 54px);left:0;right:0;margin:auto;width:max-content;max-width:88%;padding:9px 16px;border-radius:10px;background:var(--ivory);color:var(--dark);font-weight:600;text-align:center;pointer-events:none}
 #low{position:relative}
 #aim,#replay{position:absolute;inset:0;display:flex;gap:6px}
+#ways{position:absolute;inset:0;display:flex;gap:6px}#ways .icon{height:100%}
+#wayCard{flex:1;min-width:0;height:100%;padding:0 12px;background:var(--groove);border-radius:12px;display:grid;align-content:center;justify-items:center;gap:3px;text-align:center;line-height:1.3}
+#wayCard:disabled{opacity:1}#wayCard>*{max-width:100%}
+#wayTop,#wayOdds{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--soft)}#wayTag{color:var(--yellow);font-weight:600}
+#wayHead{font-size:19px;font-weight:600;line-height:1.25;white-space:normal}#wayNote{font-size:13px;color:var(--soft);white-space:normal}
+#wayDots{display:flex;gap:3px}#wayDots i{width:8px;height:8px;border-radius:50%;background:#6b4a3c}#wayDots i.f{background:var(--yellow)}
+#wayBar{width:70%;height:8px;margin-top:6px;border-radius:4px;background:#4a2a1f;overflow:hidden}#wayBar i{display:block;height:100%;background:var(--yellow)}
+.short #wayDots{display:none}.short #wayCard{padding:0 4px}.short #wayHead{font-size:16px}
+.ready{margin-top:-4px;padding:9px 12px;border-radius:9px;background:var(--groove);font-weight:600}#how{margin-bottom:22px}#whyH{margin:0 0 10px}
 #replay{flex-wrap:wrap;align-content:space-between}
 [hidden]{display:none!important}
 #target{flex:none;width:62px;height:100%;padding:0;display:grid;place-content:center;justify-items:center;gap:4px;font-size:13px;line-height:1.2;white-space:normal}
@@ -172,7 +181,6 @@ h3{font-size:15px;font-weight:600;color:var(--soft);margin:18px 0 7px}
 #saveSheet{margin-top:max(12px,env(safe-area-inset-top));margin-bottom:auto;border-radius:18px;width:calc(100% - 20px);max-height:96%} /* 자판에 가리지 않게 위쪽에 */
 #saveName{display:block;width:100%;height:50px;margin:6px 0 10px;padding:0 12px;border:2px solid var(--soft);border-radius:9px;background:var(--groove);color:inherit;font:inherit;font-size:17px;user-select:text;-webkit-user-select:text}
 #saveNote{margin-bottom:14px}
-#wayBtn.ans{flex:none}#exBtn.tight{padding:0 8px}
 dl{margin:16px 0 0;display:grid;gap:10px;font-size:15px}
 @media(hover:none){.pc{display:none}} /* 자판 안내는 PC에서만 */
 dt{font-weight:600}dd{margin:0;color:var(--soft)}
@@ -189,8 +197,8 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
   <header>
     <button id="toGame">시합</button>
     <button id="exBtn" aria-haspopup="dialog"></button>
-    <button id="wayBtn" hidden></button>
-    <button id="cmpBtn" aria-haspopup="dialog">비교</button>
+    <button id="wayBtn">추천 길</button>
+    <button id="cmpBtn" aria-haspopup="dialog" hidden>비교</button>
     <button id="undo" class="icon" aria-label="되돌리기"><svg viewBox="0 0 24 24"><path d="M8 4 3 9l5 5M3 9h11a6 6 0 0 1 0 12h-4"/></svg></button>
     <button id="moreBtn" class="icon" aria-label="도움말과 설정" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="4"/></svg></button>
   </header>
@@ -217,6 +225,16 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
       <button id="nudgeL" class="icon" aria-label="왼쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
       <div class="pad" id="thick" tabindex="0" role="slider" aria-label="두께" aria-valuemin="-115" aria-valuemax="115"><svg></svg><small id="thickVal"></small></div>
       <button id="nudgeR" class="icon" aria-label="오른쪽으로 조금"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+    </div>
+    <div id="ways" hidden>
+      <button id="wayPrev" class="icon" aria-label="이전 추천 길"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button id="wayCard" aria-haspopup="dialog">
+        <span id="wayTop"><b id="wayTag"></b><span id="wayNo"></span></span>
+        <strong id="wayHead"></strong>
+        <span id="wayOdds"><span id="wayDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span id="wayText"></span></span>
+        <span id="wayNote" hidden></span><span id="wayBar" hidden><i></i></span>
+      </button>
+      <button id="wayNext" class="icon" aria-label="다음 추천 길"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
     <div id="replay" hidden>
       <input id="time" type="range" min="0" max="1000" value="0" aria-label="샷 시간 이동">
@@ -295,19 +313,28 @@ dt{font-weight:600}dd{margin:0;color:var(--soft)}
 <dialog id="cmpSheet" aria-labelledby="cmpT"><div class="top"><h2 id="cmpT">다섯 가지 길을 겹쳐 비교</h2><button data-close>닫기</button></div><div class="list" id="compare"></div></dialog>
 <dialog id="whySheet" aria-labelledby="whyT">
   <div class="top"><h2 id="whyT">왜 이렇게 갈까요?</h2><button data-close>닫기</button></div>
+  <div id="how">
+    <p class="ready">겨냥, 당점, 세기는 이미 맞춰 두었습니다. 그대로 치기만 누르면 됩니다.</p>
+    <dl>
+      <div><dt>맞힐 곳</dt><dd id="how-where"></dd></div><div><dt>당점</dt><dd id="how-spot"></dd></div><div><dt>세기</dt><dd id="how-force"></dd></div>
+      <div><dt>공이 가는 길</dt><dd id="how-path"></dd></div><div><dt>조심할 점</dt><dd id="how-care"></dd></div><div><dt>얼마나 쉬운가요?</dt><dd id="how-why"></dd></div>
+    </dl>
+  </div>
+  <h3 id="whyH">왜 이렇게 갈까요?</h3>
   <div class="figs"><div><b id="figCue"></b><span>내 공이 꺾인 각</span></div><div><b id="figObj"></b><span id="figObjLabel"></span></div></div>
   <p id="why"></p>
 </dialog>
 <dialog id="moreSheet" aria-labelledby="moreT">
   <div class="top"><h2 id="moreT">4구 길 실험대</h2><button data-close>닫기</button></div>
-  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 생각해 보고 칩니다</small></button></div>
+  <div class="list"><button id="exMore">배치 고르기<small>준비된 예제와 내가 저장한 배치</small></button><button id="moreSave" aria-haspopup="dialog"></button><button id="cmpMore" aria-haspopup="dialog">두께나 당점 바꿔 비교하기<small>값을 바꾸면 길이 어떻게 달라지는지 겹쳐 봅니다</small></button><button id="hide" aria-pressed="false">길 숨기고 예상해 보기<small>어디로 갈지 먼저 생각해 보고 칩니다</small></button></div>
   <dl>
     <div><dt>당구대</dt><dd>공이나 빈 곳을 누르면 그쪽을 바로 겨눕니다. 빈 곳을 끌면 겨누는 방향이 조금씩 돌아가고, 공을 끌면 옮겨집니다.</dd></div>
 <div class="pc"><dt>자판과 마우스</dt><dd>스페이스로 치고 Ctrl+Z로 되돌립니다. 좌우 화살표나 휠로 조금씩 겨누고, 위아래 화살표로 세기를 바꿉니다.</dd></div>
     <div><dt>두께와 당점</dt><dd>두께는 내 공과 맞힐 공이 겹치는 정도로, 1/2이면 절반이 겹칩니다. 당점은 큐로 내 공을 치는 자리입니다. 옆의 숫자는 한가운데에서 떨어진 정도이고 100이 끝입니다. 점선 밖은 큐가 미끄러지기 쉬워 고를 수 없습니다. 둘 다 끌면 조금씩 움직이고, 누르면 그 자리로 바로 갑니다.</dd></div>
 <div><dt>친 다음에는</dt><dd>다시 보기는 방금 친 샷을 한 번 더 보여 줍니다. 다시 겨누기는 공을 치기 전 자리로 되돌리고, 여기서 이어 치기는 공이 멈춘 자리에서 다음 샷을 겨눕니다.</dd></div>
-    <div><dt>저장한 배치</dt><dd>공이 놓인 자리만 저장하므로, 다시 열면 겨냥부터 새로 풀어 볼 수 있습니다. 답 보기를 누르면 득점하는 길을 최대 3개 보여 줍니다. 배치는 이 브라우저에만 저장됩니다.</dd></div>
-    <div><dt>놓친 길</dt><dd>시합에서 득점하지 못한 샷을 복기하면 위쪽에 놓친 길 버튼이 나옵니다. 누르면 득점할 수 있었던 길을 쉬운 것부터 최대 3개 보여 주고, 실제로 친 길은 점선으로 남깁니다. 공을 옮기면 버튼이 사라집니다.</dd></div>
+    <div><dt>추천 길</dt><dd>지금 놓인 공에서 득점하기 쉬운 길을 쉬운 것부터 보여 줍니다. 좌우 화살표로 다른 길을 보고, 카드를 누르면 치는 방법이 자세히 나옵니다. 마음에 드는 길에서 치기를 누르거나, 겨냥을 조금씩 바꿔 보세요.</dd></div>
+    <div><dt>저장한 배치</dt><dd>공이 놓인 자리만 저장하므로, 다시 열면 겨냥부터 새로 풀어 볼 수 있습니다. 막히면 추천 길을 눌러 보세요. 배치는 이 브라우저에만 저장됩니다.</dd></div>
+    <div><dt>놓친 길</dt><dd>시합에서 득점하지 못한 샷을 복기하면 위쪽에 놓친 길 버튼이 나옵니다. 누르면 득점할 수 있었던 길을 쉬운 것부터 보여 주고, 실제로 친 길은 점선으로 남깁니다. 공을 옮기면 버튼이 사라집니다.</dd></div>
     <div><dt>득점과 파울</dt><dd>빨간 공 A와 B를 모두 맞히면 득점이고, 상대의 노란 공을 건드리면 파울입니다.</dd></div>
     <div><dt>계산 기준</dt><dd>중대(2540×1270mm)와 65.5mm 공으로 천의 미끄러짐과 구름, 공과 쿠션의 마찰을 계산합니다. 큐는 늘 수평이라고 봅니다. 찍어치기와, 공의 옆을 칠 때 길이 살짝 틀어지는 현상은 넣지 않았습니다. 실제 당구대와는 조금 다를 수 있습니다.</dd></div>
   </dl>
@@ -381,7 +408,7 @@ function recompute() {
       return hit && ev.filter(e => e.type === 'cushion' && e.ball === 0).length > 1 && (S.compare !== 'thick' || hit.type !== 'ball' || ev.some(e => e.type === 'cushion' && e.ball === hit.balls[1]));
     };
     fan = c.values.map((v, i) => {
-      const r = simulate(S.balls, shot(S.compare === 'thick' ? { phi: aimFor(S.balls[0], S.balls[S.target], v * sign) } : { [S.compare]: v }), 5, enough);
+      const r = simulate(S.balls, shot(S.compare === 'thick' ? { phi: aimFor(S.balls[0], S.balls[S.target], v * sign) } : { [S.compare]: v }), { maxT: 5, enough });
       // 첫 공(또는 첫 쿠션) 뒤 쿠션 두 번째까지만 보여 준다
       const mine = r.events.filter(e => e.type === 'cushion' ? e.ball === 0 : e.balls[0] === 0);
       const hit = mine[0], stop = mine.filter(e => e.type === 'cushion')[1], t0 = hit ? hit.t : 0;
@@ -437,7 +464,8 @@ function readout() {
   $('figObj').textContent = hidden ? '?' : fmt(objA); $('figObjLabel').textContent = label;
   $('why').textContent = $('brief').textContent = text;
   const seq = hidden ? [] : story.seq.slice(0, 9);
-  $('chips').replaceChildren(...seq.map(s => Object.assign(document.createElement('i'), s.kind === 'ball' ? { textContent: ['', 'A', 'B', '상대'][s.ball], className: s.ball === 3 ? 'y' : 'r' } : { textContent: s.n + '쿠션', className: 'c' })));
+  const runs = seq.reduce((a, s) => { const p = a.at(-1); if (s.kind === 'cushion' && p?.kind === 'cushion') p.n = s.n; else a.push({ kind: s.kind, ball: s.ball, from: s.n, n: s.n }); return a; }, []); // 이어진 쿠션은 한 칸으로
+  $('chips').replaceChildren(...runs.map(s => Object.assign(document.createElement('i'), s.kind === 'ball' ? { textContent: ['', 'A', 'B', '상대'][s.ball], className: s.ball === 3 ? 'y' : 'r' } : { textContent: (s.from < s.n ? `${s.from}~${s.n}` : s.n) + '쿠션', className: 'c' })));
   $('verdict').className = hidden ? '' : cls; $('verdict').textContent = hidden ? '어디로 갈까?' : verdict;
   $('res').setAttribute('aria-label', `결과: ${hidden ? '숨김' : [...seq.map(s => s.kind === 'ball' ? NAME[s.ball] : s.n + '쿠션'), verdict].join(', ')}. 눌러서 이유 보기`);
   shown = hidden;
@@ -513,9 +541,13 @@ function drawPaths() {
   const lw = clamp(scale * .007, 1.6, 4), done = play.shown, t = play.t;
   if (S.compare !== 'none' && !done) return drawFan();
   const hidden = isHidden(), alpha = hidden ? 0 : done ? .28 : .95;
-  if (!done && !hidden && reviewing() && review.own && !same(review.own) && (!review.saved || viewing())) { stroke(LINE[0], lw, .85, [3, 5]); trace(review.path, 0, 0, review.path.duration); } // 친 길을 점선으로 남겨 견준다
+  if (!done && !hidden && reviewing() && review.own && !same(review.own) && (review.shot || viewing())) { stroke(LINE[0], lw, .85, [3, 5]); trace(review.path, 0, 0, review.path.duration); } // 친 길을 점선으로 남겨 견준다
+  const reds = viewing() ? [1, 2].map(b => story.seq.find(q => q.ball === b)?.e.t ?? 0) : [], until = Math.max(0, ...reds);
   for (const i of [3, 2, 1, 0]) {
-    if (alpha) { stroke(LINE[i], i ? lw * .85 : lw, alpha); trace(sim, i, 0, sim.duration); }
+    if (alpha && until && !done) { // 추천 길에서는 득점할 때까지의 길만 굵게, 나머지는 흐리게
+      stroke(LINE[i], lw * .8, .3); trace(sim, i, i ? 0 : until, sim.duration);
+      if (!i) { stroke('#ffe27a', lw * 1.5); trace(sim, 0, 0, until); }
+    } else if (alpha) { stroke(LINE[i], i ? lw * .85 : lw, alpha); trace(sim, i, 0, sim.duration); }
     if (done && t > 0) { stroke(LINE[i], i ? lw : lw * 1.4); trace(sim, i, 0, t); }
   }
   let ghost = false;
@@ -561,39 +593,81 @@ function draw() {
   }
   controls();
 }
-/* ---------- 득점 길: 복기한 배치와 저장한 배치에서 득점하는 길을 찾아 하나씩 보여 준다 ---------- */
-// { key: 배치, saved: 저장한 배치인지, need3, own: 내가 친(겨누던) 샷, path: 그 샷의 계산 결과, ways: 찾은 길 | null(찾는 중) }
+/* ---------- 추천 길: 지금 놓인 공에서 득점하기 쉬운 길을 찾아 하나씩 보여 준다 ---------- */
+// { key: 배치, shot: 시합에서 친 샷을 복기하는 중인지, need3, own: 내가 치거나 겨누던 샷, path: 그 샷의 계산 결과, ways: 찾은 길 | null(찾는 중), done: 진행률, open: 찾는 대로 보여 줄지 }
 let review = null;
+const pick = ({ phi, speed, side, up }) => ({ phi, speed, side, up });
 const reviewing = () => review && JSON.stringify(S.balls) === review.key;
 const same = w => ['phi', 'speed', 'side', 'up'].every(k => S[k] === w[k]);
-const viewing = () => !!(reviewing() && review.ways?.some(same));
-function mark() { const { phi, speed, side, up } = S; review.own = { phi, speed, side, up }; review.path = simulate(S.balls, review.own); }
-function search(saved, need3) {
-  const me = review = { key: JSON.stringify(S.balls), saved, need3, own: null, path: null, ways: null }; if (!saved) mark();
+const wayAt = () => reviewing() && review.ways ? review.ways.findIndex(same) : -1, viewing = () => wayAt() >= 0;
+function mark() { review.own = pick(S); review.path = simulate(S.balls, review.own); }
+function search(shot, need3, open = false) {
+  const me = review = { key: JSON.stringify(S.balls), shot, need3, own: null, path: null, ways: null, done: 0, open }; mark();
   const it = FourBall.ways(S.balls.map(b => [...b]), need3), step = () => {
     if (review !== me) return;
+    if (!shot && !reviewing()) { review = null; return queue(); } // 찾는 동안 공을 옮겼으면 그만둔다
     if ($('app').hidden) return setTimeout(step, 300); // 시합 화면에 가 있으면 쉰다
-    const stop = performance.now() + 10; let r;
+    const stop = performance.now() + 24; let r;
     do r = it.next(); while (!r.done && performance.now() < stop);
-    if (!r.done) return setTimeout(step, 0);
-    me.ways = r.value; queue();
+    if (!r.done) { me.done = r.value; if (me.open) wayPanel(); return setTimeout(step, 0); }
+    me.ways = r.value; if (me.open && me.ways.length && reviewing()) { mark(); showWay(0); } else queue();
   };
   setTimeout(step, 60);
 }
-function wayLabel() {
-  const b = $('wayBtn'), on = !!reviewing(), saved = on && review.saved, short = document.body.classList.contains('short');
-  $('exBtn').hidden = on && !saved; $('exBtn').classList.toggle('tight', !!saved && innerWidth < 460); b.hidden = !on; b.classList.toggle('ans', !!saved);
-  { const h = $('toGame').parentElement; h.classList.toggle('cut', !!on && (short || h.clientWidth < (document.body.classList.contains('land') ? 360 : 340))); } if (!on) return;
-  const w = review.ways, n = w?.length, i = w ? w.findIndex(same) : -1, word = saved ? '답' : short ? '길' : '놓친 길';
-  b.disabled = !n; b.textContent = !w ? saved ? '답 찾는 중' : '길 찾는 중' : !n ? word + ' 없음' : i >= 0 ? `${word} ${i + 1}/${n}` : saved ? '답 보기' : `${word} ${n}개 보기`;
-  const full = saved ? '득점 길' : '놓친 길';
-  b.setAttribute('aria-label', !w ? '득점 길 찾는 중' : !n ? '득점 길을 찾지 못함' : i < 0 ? `${full} ${n}개 보기` : `${full} ${n}개 중 ${i + 1}번. 눌러서 ${i + 1 < n ? '다음 길' : saved ? '내가 겨누던 샷' : '내가 친 샷'} 보기`);
-}
-$('wayBtn').onclick = () => { // 쉬운 길부터 차례로, 끝나면 내 샷으로
-  if (!reviewing() || !review.ways?.length) return;
-  if (review.saved && !viewing()) mark(); // 저장한 배치에서는 답을 보기 직전에 겨누던 샷이 내 샷이다
-  const i = review.ways.findIndex(same); edit(() => { Object.assign(S, review.ways[i + 1] ?? review.own, { compare: 'none' }); pickTarget(); });
+function showWay(i) { review.open = true; review.last = i; edit(() => { Object.assign(S, pick(review.ways[i]), { compare: 'none' }); pickTarget(); }, true); }
+const need3 = () => { const i = savedAt(); return i >= 0 && !!layouts[i].need3; }; // 3쿠션 마무리에서 저장한 배치는 3쿠션 길만 찾는다
+$('wayBtn').onclick = () => {
+  if (!$('hint').hidden) hintOff();
+  if (play.shown) change(() => {}, true);
+  if (viewing()) { review.open = false; return edit(() => { Object.assign(S, review.own); pickTarget(); }, true); } // 내가 겨누던 샷으로 돌아간다
+  if (!reviewing()) { S.compare = 'none'; dirty = true; search(false, need3(), true); return queue(); }
+  if (!review.ways) { if (review.shot) review.open = !review.open; else review = null; return queue(); }
+  if (!review.ways.length) { review.open = !review.open; return queue(); }
+  if (!review.shot) mark();
+  showWay(review.last ?? 0);
 };
+for (const [id, d] of [['wayPrev', -1], ['wayNext', 1]]) $(id).onclick = () => { const n = review.ways.length; showWay((wayAt() + d + n) % n); };
+$('wayCard').onclick = () => { if (viewing()) $('whySheet').showModal(); };
+
+function wayLabel() {
+  const b = $('wayBtn'), on = !!reviewing(), shot = on && review.shot, short = document.body.classList.contains('short'), n = on && review.ways?.length, see = viewing();
+  $('exBtn').hidden = shot; $('cmpBtn').hidden = S.compare === 'none' || shot; b.hidden = S.compare !== 'none' && !shot;
+  b.disabled = shot && n === 0; b.classList.toggle('on', see || on && review.open && !n);
+  b.textContent = shot ? see ? '내가 친 샷' : n == null ? '길 찾는 중' : !n ? '놓친 길 없음' : short ? '놓친 길' : `놓친 길 ${n}개 보기` : see ? short ? '끄기' : '추천 끄기' : on && !review.ways ? short ? '그만' : '그만 찾기' : short ? '추천' : '추천 길';
+  b.setAttribute('aria-label', short && !shot ? see ? '추천 끄기' : '추천 길' : b.textContent);
+}
+/* 추천 길 카드와 설명. 처음 보는 사람도 읽고 그대로 따라 칠 수 있게 쓴다 */
+const SIDE = k => k > 0 ? '오른쪽' : '왼쪽', touch = t => t > .96 ? '정면으로' : t > .62 ? '두껍게' : t > .38 ? '절반쯤' : t > .15 ? '얇게' : '아주 얇게';
+function wayWords(w, i) {
+  const hit = story.seq.find(s => s.kind === 'ball'), t = 1 - Math.abs(hit.e.offset), A = 'AB'[w.first - 1], B = 'AB'[2 - w.first], between = w.cushions - w.bank, list = review.ways;
+  const near = w.spread < .8, three = i > 0 && w.cushions >= 3 && list.findIndex(q => q.cushions >= 3) === i, best = i > 0 && near && w.spread === Math.min(...list.map(q => q.spread));
+  const odds = Math.max(1, Math.round(w.rate * 10)), spot = [Math.abs(w.up) > .01 && `${w.up > 0 ? '위' : '아래'} ${Math.round(Math.abs(w.up) * 200)}`, Math.abs(w.side) > .01 && `${SIDE(w.side)} ${Math.round(Math.abs(w.side) * 200)}`].filter(Boolean).join(', ');
+  const force = w.speed < 1.5 ? '아주 약하게' : w.speed < 2.5 ? '약하게' : w.speed < 4 ? '보통 세기로' : w.speed < 6 ? '세게' : '아주 세게', at = t > .96 ? `빨간 공 ${A}를 정면으로` : `빨간 공 ${A}의 ${SIDE(hit.e.offset)}을 ${touch(t)}${t > .38 && t <= .62 ? ' 겹치게' : ''}`;
+  return {
+    odds, tag: i === 0 ? '가장 쉬운 길' : best ? '다음 공이 좋은 길' : three ? '3쿠션 길' : '다른 길',
+    head: w.bank ? `쿠션 ${w.bank}번 먼저` : t > .96 ? `${A}를 정면으로` : `${A} ${SIDE(hit.e.offset)}을 ${touch(t)}`,
+    brief: w.bank ? `쿠션을 ${w.bank}번 먼저 맞힌 다음 ${at} 맞힙니다.` : `${at} 맞힙니다.`,
+    where: w.bank ? `점선 방향으로 쳐서 쿠션을 먼저 ${w.bank}번 맞힙니다. 그다음 ${at} 맞힙니다.` : `${at} 맞힙니다. 점선 원이 맞는 순간의 내 공 자리입니다.`,
+    spot: (spot ? `내 공의 ${spot} 자리를 칩니다. ` : '내 공의 한가운데를 칩니다. 따로 회전을 주지 않습니다.') + (w.up > .06 ? '앞으로 구르는 힘이 실려 공을 맞힌 뒤에도 앞으로 나갑니다. ' : w.up < -.06 ? '공을 맞힌 뒤 앞으로 따라가는 힘이 줄어듭니다. ' : '') + (Math.abs(w.side) > .06 ? '옆회전이 걸려 쿠션을 맞고 튀는 각도가 달라집니다.' : ''),
+    force: `${force} 칩니다. 초속 ${w.speed.toFixed(1)}m입니다.`,
+    path: `내 공이 ${w.bank ? `쿠션을 ${w.bank}번 맞고 ` : ''}${A}를 맞힌 뒤, ${between ? `쿠션을 ${between}번 ${w.bank ? '더 ' : ''}거쳐 ` : '곧바로 '}${B}를 맞힙니다.`,
+    care: { foul: '빗나가면 상대의 노란 공을 건드리기 쉽습니다. 노란 공 쪽으로 치우치지 않게 겨누세요.', thin: '얇게 맞으면 잘 빗나갑니다. 헷갈리면 조금 더 두껍게 겨누세요.', thick: '두껍게 맞으면 잘 빗나갑니다. 헷갈리면 조금 더 얇게 겨누세요.', soft: '힘이 모자라면 잘 빗나갑니다. 약한 것보다는 조금 넉넉하게 치세요.', hard: '힘이 넘치면 잘 빗나갑니다. 힘을 빼고 치세요.', left: '왼쪽으로 틀어지면 잘 빗나갑니다.', right: '오른쪽으로 틀어지면 잘 빗나갑니다.' }[w.risk] ?? (w.rate >= .5 ? '조금 틀어져도 잘 맞는 편이라 편하게 치면 됩니다.' : '조금만 틀어져도 빗나가는 길이라 천천히 겨누세요.'),
+    why: `10번 치면 ${odds}번쯤 득점합니다. 겨냥과 세기가 조금씩 흔들리는 사람이 친다고 보고 계산한 어림값입니다.${near ? ' 친 뒤에 세 공이 가까이 모여 다음 공도 치기 좋습니다.' : ''}`,
+  };
+}
+function wayPanel() {
+  const i = wayAt(), see = i >= 0, on = !!reviewing(), finding = on && !review.ways && review.open, none = on && review.ways?.length === 0 && review.open, show = !play.shown && (see || finding || none);
+  $('ways').hidden = !show; $('aim').hidden = play.shown || show; $('how').hidden = !see; $('whyH').hidden = !see; $('whyT').textContent = see ? '이렇게 치세요' : '왜 이렇게 갈까요?';
+  $('whyMark').textContent = see ? '자세히' : '왜?'; $('brief').textContent = $('why').textContent; if (!show && !see) return;
+  $('wayPrev').hidden = $('wayNext').hidden = !see || review.ways.length < 2; $('wayBar').hidden = !finding; $('wayTop').hidden = $('wayOdds').hidden = !see; $('wayCard').disabled = !see;
+  if (!see) { $('wayHead').textContent = finding ? '득점하는 길을 찾고 있습니다' : '득점하는 길을 못 찾았습니다'; $('wayNote').textContent = finding ? '' : need3() ? '이 배치에서는 3쿠션 길이 보이지 않습니다.' : '공을 조금 옮기고 다시 눌러 보세요.'; $('wayNote').hidden = finding; $('wayBar').firstElementChild.style.width = Math.round((review.done || 0) * 100) + '%'; return; }
+  const w = wayWords(review.ways[i], i); $('wayNote').hidden = true;
+  $('wayNo').textContent = `${i + 1}/${review.ways.length}`; $('wayTag').textContent = w.tag; $('wayHead').textContent = w.head; $('wayText').textContent = `10번 치면 ${w.odds}번쯤`;
+  [...$('wayDots').children].forEach((d, k) => d.classList.toggle('f', k < w.odds));
+  $('wayCard').setAttribute('aria-label', `추천 길 ${review.ways.length}개 중 ${i + 1}번, ${w.tag}. ${w.head}. 10번 치면 ${w.odds}번쯤 득점합니다. 눌러서 자세히 보기`);
+  for (const k of ['where', 'spot', 'force', 'path', 'care', 'why']) $('how-' + k).textContent = w[k];
+  if (!play.shown) $('brief').textContent = `${w.brief} ${w.care}`;
+}
 
 /* ---------- 저장한 배치 ---------- */
 let layouts = [];
@@ -602,7 +676,7 @@ const writeLayouts = a => { try { localStorage.setItem('fourball-layouts', JSON.
 const savedAt = () => { if (!layouts.length) return -1; const k = JSON.stringify(S.balls); return layouts.findIndex(l => JSON.stringify(l.balls) === k); };
 function openLayout(l) { // 겨냥은 처음 상태로. 새로 풀어 보는 것이므로
   edit(() => { S = { preset: -1, balls: l.balls.map(b => [...b]), target: 1, phi: aimFor(l.balls[0], l.balls[1], 0), speed: 2.5, side: 0, up: 0, compare: 'none' }; });
-  search(true, l.need3); queue();
+  review = null; queue();
 }
 const saveLabel = () => savedAt() < 0 ? ['지금 배치 저장', '이름을 붙여 두고 나중에 다시 풉니다'] : ['이 배치 이름 바꾸기', layouts[savedAt()].name];
 const fillSave = id => { const [a, b] = saveLabel(); $(id).replaceChildren(a, Object.assign(document.createElement('small'), { textContent: b })); };
@@ -616,7 +690,7 @@ function drawSaved() {
     del.onclick = () => { // 한 번 더 눌러야 지운다
       if (!del.classList.contains('warn')) { del.classList.add('warn'); del.textContent = '정말 지우기'; del.setAttribute('aria-label', `${l.name} 정말 지우기`); return; }
       const key = JSON.stringify(l); if (!writeLayouts(readLayouts().filter(o => JSON.stringify(o) !== key))) return;
-      if (review?.saved && review.key === JSON.stringify(l.balls)) review = null;
+      if (review && !review.shot && review.key === JSON.stringify(l.balls)) review = null;
       drawSaved(); queue(); $('exSave').focus();
     };
     row.append(go, del); return row;
@@ -636,7 +710,7 @@ function saveNow() {
   const a = [...readLayouts()], i = savedAt(), here = reviewing();
   if (i >= 0) a[i] = { ...a[i], name }; else a.push({ name, balls: S.balls.map(b => [...b]), need3: !!here && review.need3, at: Date.now() });
   if (!writeLayouts(a)) { $('saveNote').textContent = '저장하지 못했습니다. 브라우저의 저장 공간이 가득 찼거나 저장이 막혀 있습니다.'; return; }
-  $('saveSheet').close(); toast(i >= 0 ? '이름을 바꿨습니다' : `'${name}' 배치를 저장했습니다`); if (!here) search(true, a[savedAt()].need3); queue();
+  $('saveSheet').close(); toast(i >= 0 ? '이름을 바꿨습니다' : `'${name}' 배치를 저장했습니다`); queue();
 }
 $('saveGo').onclick = saveNow;
 $('saveName').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); saveNow(); } };
@@ -690,11 +764,11 @@ function controls() {
   $('speed').setAttribute('aria-valuenow', S.speed.toFixed(1));
 
   $('exBtn').textContent = document.body.classList.contains('short') ? '배치' : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치';
-  { const i = savedAt(), tiny = document.body.classList.contains('short') || reviewing() && review.saved && $('toGame').parentElement.clientWidth < (document.body.classList.contains('land') ? 320 : 355); if (i >= 0) $('exBtn').textContent = tiny ? '배치' : layouts[i].name; $('exBtn').setAttribute('aria-label', `배치 고르기. 지금: ${i >= 0 ? layouts[i].name : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치'}`); }
-  wayLabel();
+  { const i = savedAt(), tiny = document.body.classList.contains('short'); if (i >= 0) $('exBtn').textContent = tiny ? '배치' : layouts[i].name; $('exBtn').setAttribute('aria-label', `배치 고르기. 지금: ${i >= 0 ? layouts[i].name : S.preset >= 0 ? PRESETS[S.preset].name : '내 배치'}`); }
+  wayLabel(); wayPanel();
   $('cmpBtn').textContent = S.compare === 'none' || $('toGame').parentElement.clientWidth < 440 ? '비교' : `비교: ${S.compare === 'up' ? '위아래' : S.compare === 'side' ? '좌우' : COMPARE[S.compare].name}`; $('cmpBtn').classList.toggle('on', S.compare !== 'none');
   press('presets', savedAt() < 0 ? S.preset : -1); press('compare', Object.keys(COMPARE).indexOf(S.compare)); $('hide').setAttribute('aria-pressed', hide);
-  $('aim').hidden = play.shown; $('replay').hidden = !play.shown;
+  $('replay').hidden = !play.shown;
   if (play.shown) $('time').value = play.t / sim.duration * 1000;
   $('when').textContent = isHidden() ? '' : play.shown && play.t >= sim.duration ? '결과' : '예상'; // 치기 전에 나오는 판정은 예상이다
   $('go').textContent = play.on ? '멈춤' : play.shown ? play.t >= sim.duration ? '다시 보기' : '이어 보기' : '치기';
@@ -812,7 +886,7 @@ $('undo').onclick = () => { const now = JSON.stringify(S); let s; do s = undoSta
 for (const [b, d] of [['cmpBtn', 'cmpSheet'], ['res', 'whySheet']]) $(b).onclick = () => $(d).showModal();
 $('exBtn').onclick = openList; $('moreBtn').onclick = () => { readLayouts(); fillSave('moreSave'); $('moreSheet').showModal(); };
 $('moreSave').onclick = () => { $('moreSheet').close(); openSave(); }; $('exSave').onclick = () => { $('exSheet').close(); openSave(); };
-$('exMore').onclick = () => { $('moreSheet').close(); openList(); };
+$('cmpMore').onclick = () => { $('moreSheet').close(); $('cmpSheet').showModal(); }; $('exMore').onclick = () => { $('moreSheet').close(); openList(); };
 for (const d of document.querySelectorAll('dialog')) d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
 function list(id, items, fn) {
   $(id).innerHTML = items.map(p => `<button>${p.name}<small>${p.about}</small></button>`).join('');
@@ -850,10 +924,10 @@ try {
 } catch {}
 // 시합 화면이 쓰는 창구: 친 샷을 연습 배치로 불러온다
 globalThis.Practice = {
-  load: s => { hide = false; $('hint').hidden = true; edit(() => { S = { preset: -1, balls: s.balls.map(b => [...b]), target: 1, phi: s.phi, speed: s.speed, side: s.side, up: s.up, compare: 'none' }; pickTarget(); }); if (s.kind === 'score' || s.kind === 'win') review = null; else search(false, s.need3); queue(); },
+  load: s => { hide = false; $('hint').hidden = true; edit(() => { S = { preset: -1, balls: s.balls.map(b => [...b]), target: 1, phi: s.phi, speed: s.speed, side: s.side, up: s.up, compare: 'none' }; pickTarget(); }); if (s.kind === 'score' || s.kind === 'win') review = null; else search(true, s.need3); queue(); },
   pause: () => { play.on = false; }, show: () => layout(), buttonHas,
 };
-if (readLayouts()[savedAt()]) search(true, layouts[savedAt()].need3); // 저장한 배치를 보던 중에 다시 열었으면 답도 다시 찾는다
+readLayouts();
 const ro = new ResizeObserver(layout); ro.observe($('app'));
 document.fonts?.ready.then(layout);
 }

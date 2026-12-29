@@ -39,11 +39,14 @@
   };
 
   // 머릿속으로 쳐 보기: 득점이나 파울이 정해지는 순간까지만 계산한다
-  function trial(balls, shot) {
+  function trial(balls, shot, DT) {
     const seen = new Set();
     let upto = 0;
-    const enough = ev => { for (; upto < ev.length; upto++) { const e = ev[upto]; if (e.type === 'ball' && e.balls[0] === 0) seen.add(e.balls[1]); } return seen.has(3) || (seen.has(1) && seen.has(2)); };
-    return cueStory(simulate(balls, shot, 9, enough).events);
+    const enough = (ev, [me]) => {
+      for (; upto < ev.length; upto++) { const e = ev[upto]; if (e.type === 'ball' && e.balls[0] === 0) seen.add(e.balls[1]); else if (e.ball === 0 && e.n > 7) return true; }
+      return seen.has(3) || (seen.has(1) && seen.has(2)) || (!me.vx && !me.vy && !me.sliding); // 내 공이 멈춰도 끝
+    };
+    return cueStory(simulate(balls, shot, { maxT: 9, enough, light: true, DT }).events);
   }
   const scores = (story, need3) => story.scored && (!need3 || cushionsBefore(story) >= 3);
 
@@ -69,27 +72,86 @@
     return { ...best, phi: best.phi + noise() * L.aim * Math.PI / 180, speed: Math.min(7, Math.max(0.6, best.speed * (1 + noise() * L.power))) };
   }
 
-  // 이 배치에서 득점하는 길을 쉬운 것(조금 빗나가도 맞는 것)부터 최대 3개. plan처럼 나눠 돌리는 제너레이터
-  const TIPS = [[0, 0], [0, .3], [0, .3], [0, -.35], [.3, .15], [-.3, .15], [.35, 0], [-.35, 0]]; // 오른쪽, 위
-  function* ways(balls, need3 = false, tries = 360) {
-    let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, best = new Map(); // 같은 배치면 같은 답
-    for (let i = 0; i < tries; i++) {
-      const [side, up] = TIPS[Math.floor(rnd() * TIPS.length)], low = need3 ? 2.5 : 1.5, bank = rnd() < (need3 ? .3 : .12);
-      const shot = { phi: bank ? (rnd() * 2 - 1) * Math.PI : aimFor(balls[0], balls[1 + i % 2], (rnd() * 2 - 1) * .92), speed: Math.round((low + rnd() * 3.2) * 10) / 10, side, up };
-      const story = trial(balls, shot); yield;
-      if (!scores(story, need3)) continue;
-      if (cueStory(simulate(balls, shot).events).foul) continue; // 득점한 뒤 끝까지 굴러 상대 공을 건드리면 파울
-      // 첫 공의 어느 쪽을 맞혀 쿠션을 몇 번 거치는지가 같으면 같은 길로 본다
-      const names = [], reds = new Set(); let half = '';
-      for (const s of story.seq) { if (s.kind === 'ball') { if (!reds.size) half = s.e.offset > 0 ? 'R' : 'L'; reds.add(s.ball); names.push(s.ball); } else names.push('c'); if (reds.size === 2) break; }
-      const key = half + names.join(''), old = best.get(key) ?? { safe: -1, seen: 0 }; let safe = 0;
-      if (++old.seen > 3) continue; // 같은 길은 세 번까지만 견줘 본다
-      for (const [d, v] of [[-1.2, 1], [-.8, 1], [-.4, 1], [.4, 1], [.8, 1], [1.2, 1], [0, .85], [0, 1.15]]) { if (scores(trial(balls, { ...shot, phi: shot.phi + d * Math.PI / 180, speed: shot.speed * v }), need3)) safe++; yield; }
-      if (safe > old.safe) { old.safe = safe; old.shot = shot; }
-      best.set(key, old);
-      if ([...best.values()].filter(w => w.safe >= 5).length >= 3) break; // 쉬운 길 셋이면 충분하다
+  /* ---------- 추천 길 ----------
+     득점하는 길을 넓게 찾고, 같은 길끼리 묶은 뒤, 사람처럼 조금씩 빗나가게 여러 번 쳐 봐서 득점 확률이 높은 순서로 돌려준다.
+     각 길: { phi, speed, side, up, rate 득점 확률, first 첫 공, bank 첫 공 앞의 쿠션 수, cushions 두 번째 공까지의 쿠션 수,
+       spread 친 뒤 세 공이 벌어진 거리(m), risk 이쪽으로 틀어지면 잘 빗나간다 } */
+  // 연습하는 사람의 흔들림: 겨냥 1도, 세기 10%, 당점은 반지름의 4% (표준편차). 모든 길을 같은 흔들림으로 견준다
+  const SWAY = (() => {
+    const inv = u => { const t = Math.sqrt(-2 * Math.log(u < .5 ? u : 1 - u)), z = t - (2.515517 + .802853 * t + .010328 * t * t) / (1 + 1.432788 * t + .189269 * t * t + .001308 * t * t * t); return u < .5 ? -z : z; };
+    const at = (i, g) => inv(.01 + .98 * ((i * g + .5) % 1)); // 고르게 퍼진 수열이라 적은 수로도 확률이 안정된다
+    return Array.from({ length: 104 }, (_, i) => [at(i, .8566748838545029) * Math.PI / 180, at(i, .733891856627126) * .1, at(i, .6287067210378087) * .04, at(i, .5385972572236101) * .04]);
+  })();
+  const tip = v => Math.min(.5, Math.max(-.5, v));
+  const sway = (s, [a, v, x, y]) => ({ phi: s.phi + a, speed: Math.min(8, Math.max(.5, s.speed * (1 + v))), side: tip(s.side + x), up: tip(s.up + y) });
+  // 두 번째 빨간 공까지의 길. 첫 공, 맞힌 쪽, 쿠션 순서가 같으면 같은 길이다
+  function route(story) {
+    const reds = []; let key = '', bank = 0, cushions = 0;
+    for (const s of story.seq) {
+      if (s.kind === 'cushion') { cushions++; key += 'c'; if (!reds.length) bank++; }
+      else if (!reds.includes(s.ball)) { key += s.ball + (reds.length ? '' : s.e.offset > 0 ? 'R' : 'L'); reds.push(s.ball); if (reds.length === 2) break; }
     }
-    return [...best.values()].sort((a, b) => b.safe - a.safe).slice(0, 3).map(w => w.shot);
+    return { key, first: reds[0], bank, cushions };
+  }
+  const TIPS = [[0, 0], [0, .35], [0, -.35], [.3, .15], [-.3, .15], [0, .2], [.35, 0], [-.35, 0], [.25, -.25], [-.25, -.25]]; // 오른쪽, 위
+  const QUICK = .003, DEG = Math.PI / 180; // 넓게 훑을 때는 성긴 간격으로(판정이 99.8% 같다), 돌려줄 샷은 원래 간격으로 다시 확인한다
+  function* ways(balls, need3 = false, effort = 1) { // 진행률(0~1)을 내놓다가, 끝나면 길 목록을 돌려준다
+    const groups = new Map(), tries = Math.round((need3 ? 1800 : 1300) * effort); let done = 0;
+    const ok = shot => scores(trial(balls, shot, QUICK), need3);
+    const whole = (shot, DT) => simulate(balls, shot, { light: true, DT }); // 끝까지 굴린다. 득점한 뒤에 상대 공을 건드려도 파울이다
+    const test = function* (c, upto) { for (; c.n < upto; c.n++) { if (ok(sway(c.shot, SWAY[c.n]))) c.won++; yield done; } c.rate = c.won / c.n; };
+    const by = (a, b) => b.rate - a.rate;
+    // 1. 넓게 찾기: 두께, 세기, 당점, 쿠션 먼저 치는 방향을 고르게 훑는다
+    for (let i = 1; i <= tries; i++) {
+      const u = i * .7548776662466927 % 1, v = i * .5698402909980532 % 1, [side, up] = TIPS[Math.floor(i * .618033988749895 % 1 * TIPS.length)];
+      const phi = i % (need3 ? 4 : 7) === 0 ? (u * 2 - 1) * Math.PI : aimFor(balls[0], balls[1 + i % 2], (u * 2 - 1) * .95);
+      const shot = { phi, speed: need3 ? 2.6 + v * 3.2 : 1.3 + v * v * 3.7, side, up }, story = trial(balls, shot, QUICK); done = .4 * i / tries; yield done;
+      if (!scores(story, need3)) continue;
+      const { key, cushions } = route(story); if (!groups.has(key)) groups.set(key, { key, cushions, shots: [] }); groups.get(key).shots.push({ shot, won: 0, n: 0, rate: 0 });
+    }
+    // 2. 걸린 샷을 조금씩 흔들어 보고, 길마다 나은 것만 남긴다
+    let pool = [...groups.values()];
+    for (const g of pool) {
+      const step = Math.max(1, g.shots.length / 14); g.shots = g.shots.filter((_, i) => i === 0 || Math.floor(i / step) !== Math.floor((i - 1) / step));
+      for (const c of g.shots) yield* test(c, 4);
+      g.shots = g.shots.sort(by).slice(0, 4); for (const c of g.shots) yield* test(c, 10);
+      g.best = g.shots.sort(by)[0]; done += .15 / pool.length;
+    }
+    pool.sort((a, b) => by(a.best, b.best));
+    const three = pool.find(g => g.cushions >= 3); // 3쿠션 길은 어려워도 하나 남긴다
+    pool = pool.slice(0, 5); if (three && !pool.includes(three)) pool.push(three);
+    // 3. 남은 길을 다듬는다: 겨냥, 세기, 당점을 조금씩 바꿔 가장 덜 예민한 자리로
+    for (const g of pool) {
+      yield* test(g.best, 24);
+      for (const size of [1, 1, .6, .4]) {
+        const from = g.best;
+        for (const [a, v, x, y] of [[.7, 0, 0, 0], [-.7, 0, 0, 0], [0, .18, 0, 0], [0, -.15, 0, 0], [0, 0, .12, 0], [0, 0, -.12, 0], [0, 0, 0, .13], [0, 0, 0, -.13]]) {
+          const b = g.best.shot, c = { shot: { phi: b.phi + a * size * DEG, speed: Math.min(6.5, Math.max(1, b.speed * (1 + v * size))), side: tip(b.side + x * size), up: tip(b.up + y * size) }, won: 0, n: 0 };
+          const st = trial(balls, c.shot, QUICK); yield done; if (!scores(st, need3) || route(st).key !== g.key) continue;
+          yield* test(c, 10); if (c.rate < g.best.rate - .1) continue; // 가망이 없으면 일찍 접는다
+          yield* test(c, 24); if (c.rate > g.best.rate) g.best = c;
+        }
+        if (g.best === from && size < 1) break;
+        done += .3 / pool.length / 4;
+      }
+    }
+    // 4. 눈금에 맞는 값으로 고치고, 끝까지 굴려 확률과 조심할 점을 다시 잰다. 고를 때 쓴 앞쪽 24번은 빼야 부풀지 않는다
+    const out = [], r2 = v => Math.round(v * 20) / 20; done = .85;
+    for (const g of pool) {
+      const b = g.best.shot, shot = [{ ...b, speed: Math.round(b.speed * 10) / 10, side: r2(b.side), up: r2(b.up) }, b].find(q => scores(cueStory(whole(q).events), need3)); yield done; if (!shot) continue;
+      const tries = []; let foul = 0;
+      for (const w of SWAY.slice(24)) { const st = cueStory(whole(sway(shot, w), QUICK).events), hit = scores(st, need3); if (st.foul) foul++; tries.push([w, hit]); yield done; }
+      const share = f => { const t = tries.filter(([w]) => f(w)); return t.filter(q => q[1]).length / t.length; }, miss = tries.filter(q => !q[1]).length;
+      const r = whole(shot), story = cueStory(r.events), { key, ...info } = route(story), [c, p, q] = r.end, far = (m, n) => Math.hypot(m[0] - n[0], m[1] - n[1]);
+      // 어느 쪽으로 틀어질 때 더 잘 빗나가는지. 겨냥이 왼쪽으로 돌면 오른쪽 면은 두꺼워지고 왼쪽 면은 얇아진다
+      const turn = share(w => w[0] > 0) - share(w => w[0] < 0), force = share(w => w[1] > 0) - share(w => w[1] < 0), k = story.seq.find(s => s.kind === 'ball').e.offset;
+      const risk = foul >= 8 && foul > miss * .45 ? 'foul' : Math.max(Math.abs(turn), Math.abs(force)) < .22 ? null : Math.abs(force) > Math.abs(turn) ? force > 0 ? 'soft' : 'hard' : info.bank ? turn > 0 ? 'right' : 'left' : (turn > 0) === (k > 0) ? 'thin' : 'thick';
+      out.push({ ...shot, rate: tries.filter(q => q[1]).length / tries.length, ...info, spread: Math.max(far(c, p), far(c, q), far(p, q)), risk }); done += .15 / pool.length;
+    }
+    out.sort(by);
+    const list = out.filter((w, i) => !i || w.rate >= .1).slice(0, 3), extra = out.find(w => w.cushions >= 3 && w.rate >= .1);
+    if (extra && !list.some(w => w.cushions >= 3)) list.push(extra);
+    return list;
   }
 
   const inside = b => [Math.min(P.L - P.R, Math.max(P.R, b[0])), Math.min(P.W - P.R, Math.max(P.R, b[1]))];

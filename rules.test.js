@@ -72,19 +72,29 @@ test('저장된 연습 배치도 같은 기준으로 거른다', () => {
 });
 
 const finishGen = g => { let r; do r = g.next(); while (!r.done); return r.value; };
-test('놓친 길: 실제로 득점하는 서로 다른 길만, 같은 배치면 늘 같은 답', () => {
+test('추천 길: 모두 실제로 득점하고, 쉬운 것부터 나오고, 같은 배치면 답도 같다', () => {
   const layout = [[.6, .5], [1.4, .7], [1.9, .3], [.4, 1.1]], found = finishGen(ways(layout));
-  assert.ok(found.length >= 1 && found.length <= 3);
+  assert.ok(found.length >= 1 && found.length <= 4);
   for (const w of found) {
     assert.equal(judge(Billiards.simulate(layout, w).events, 0, cfg).kind, 'score');
-    assert.ok(checkSetup({ balls: layout, target: 1, compare: 'none', preset: -1, ...w }, ['none'], 1)); // 연습 화면이 받아들이는 값
+    assert.equal(judge(Billiards.simulate(layout, w).events, 0, cfg).cushions, w.cushions);
+    assert.ok(checkSetup({ balls: layout, target: 1, compare: 'none', preset: -1, phi: w.phi, speed: w.speed, side: w.side, up: w.up }, ['none'], 1)); // 연습 화면이 받아들이는 값
   }
-  assert.equal(new Set(found.map(w => JSON.stringify(w))).size, found.length);
+  for (let i = 1; i < found.length; i++) assert.ok(found[i - 1].rate >= found[i].rate);
   assert.deepEqual(finishGen(ways(layout)), found);
 });
-test('놓친 길: 3쿠션 마무리였으면 3쿠션 길만', () => {
-  const layout = [[.6, .32], [1.35, .8], [2, .3], [.35, .9]];
-  for (const w of finishGen(ways(layout, true))) assert.equal(judge(Billiards.simulate(layout, w).events, 3, fin).kind, 'win');
+test('추천 길: 보여 주는 확률이 따로 여러 번 쳐 본 결과와 비슷하다', () => {
+  let seed = 3; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647, n = () => Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
+  for (const layout of [[[1.2, .38], [.58, .88], [.39, .49], [1.48, 1.02]], [[.55, .55], [1.15, .62], [1.608, .217], [2.2, 1.08]]]) {
+    const w = finishGen(ways(layout))[0]; let won = 0;
+    for (let i = 0; i < 300; i++) if (judge(Billiards.simulate(layout, { phi: w.phi + n() * Math.PI / 180, speed: w.speed * (1 + n() * .1), side: w.side + n() * .04, up: w.up + n() * .04 }).events, 0, cfg).kind === 'score') won++;
+    assert.ok(w.rate >= .5 && Math.abs(won / 300 - w.rate) < .13, `${won / 300} / ${w.rate}`);
+  }
+});
+test('추천 길: 3쿠션 마무리면 3쿠션 길만, 어떤 배치에서도 멈추지 않는다', () => {
+  const layout = [[.6, .32], [1.35, .8], [2, .3], [.35, .9]], found = finishGen(ways(layout, true));
+  assert.ok(found.length); for (const w of found) assert.equal(judge(Billiards.simulate(layout, w).events, 3, fin).kind, 'win');
+  assert.ok(Array.isArray(finishGen(ways([[.04, .04], [2.5, 1.23], [2.43, 1.23], [2.45, 1.16]])))); // 상대 공이 막은 구석
 });
 
 test('내 기록: 시합 끝에 남는 샷 수와 득점 수가 실제로 친 것과 같다', () => {

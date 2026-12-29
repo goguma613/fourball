@@ -13,8 +13,8 @@
     muCushion: 0.4,       // 쿠션 고무와 공의 마찰
     cushionSin: 0.27,     // 쿠션 날이 공 중심보다 높은 정도 (높이/반지름)
   };
-  const DT = 0.001, SAMPLE = 0.008, MAXT = 40;
-  const hyp = Math.hypot;
+  const STEP = 0.001, SAMPLE = 0.008, MAXT = 40;
+  const hyp = (a, b, c = 0) => Math.sqrt(a * a + b * b + c * c); // Math.hypot은 이 계산에서 가장 느린 부분이었다
 
   // 천 위에서 dt만큼 진행. 접점이 미끄러지면 마찰이 속도와 회전을 함께 바꾼다.
   function move(b, dt) {
@@ -97,13 +97,14 @@
   ];
 
   // balls: [[x,y], ...] (0번이 내 공). 결과는 시간별 위치 전체와 사건 목록.
-  function simulate(balls, shot, maxT = MAXT, enough) { // enough(events): 참이면 거기서 멈춘다
+  // enough(events, 공들)가 참이 되면 거기서 멈춘다. light면 위치는 남기지 않고 사건만 남겨 가볍다. DT는 계산 간격
+  function simulate(balls, shot, { maxT = MAXT, enough, light = false, DT = STEP } = {}) {
     const B = balls.map(([x, y]) => ({ x, y, vx: 0, vy: 0, wx: 0, wy: 0, wz: 0, sliding: false, last: null, cushions: 0 }));
-    const frames = [], events = [];
+    const frames = [], events = [], X = P.L - P.R, Y = P.W - P.R;
     let t = 0;
     const record = at => {
       const T = Math.max(at, frames.length ? frames[frames.length - 1].t : 0);
-      frames.push({ t: T, b: B.map(b => [b.x, b.y, b.wx, b.wy, b.wz]) });
+      if (light) frames[0] = { t: T }; else frames.push({ t: T, b: B.map(b => [b.x, b.y, b.wx, b.wy, b.wz]) });
       return T;
     };
     const dir = (b, min = 0.03) => hyp(b.vx, b.vy) > min ? Math.atan2(b.vy, b.vx) : null;
@@ -118,7 +119,7 @@
     while (t < maxT) {
       t += DT;
       for (const b of B) if (b.vx || b.vy || b.wx || b.wy || b.wz) move(b, DT);
-      B.forEach((b, i) => { if (b.last && !b.sliding && t - b.last.t > 2 * DT) settle(i); });
+      for (let i = 0; i < B.length; i++) { const b = B[i]; if (b.last && !b.sliding && t - b.last.t > 2 * DT) settle(i); }
 
       for (let i = 0; i < B.length; i++) for (let j = i + 1; j < B.length; j++) {
         const p = B[i], q = B[j];
@@ -144,7 +145,8 @@
         for (const b of [p, q]) { b.x += b.vx * back; b.y += b.vy * back; }
       }
 
-      B.forEach((b, i) => {
+      for (let i = 0; i < B.length; i++) {
+        const b = B[i]; if (b.x < X && b.x > P.R && b.y < Y && b.y > P.R) continue;
         for (const [rail, nx, ny, depth] of RAILS) {
           const over = depth(b), vn = b.vx * nx + b.vy * ny;
           if (over < 0 || vn <= 0) continue;
@@ -158,10 +160,11 @@
           b.last = ev; events.push(ev);
           b.x += b.vx * back; b.y += b.vy * back;
         }
-      });
+      }
 
-      if (t >= next) { record(t); next += SAMPLE; if (enough && enough(events)) break; }
-      if (B.every(b => !b.vx && !b.vy && !b.sliding)) break;
+      if (t >= next) { record(t); next += SAMPLE; if (enough && enough(events, B)) break; }
+      let still = true; for (const b of B) if (b.vx || b.vy || b.sliding) { still = false; break; }
+      if (still) break;
     }
     B.forEach((b, i) => settle(i));
     record(t);
